@@ -81,6 +81,50 @@ AOS.init({
     offset: 50,
 });
 
+// Submit the contact form without navigating away from the page.
+(function initContactForm() {
+    const form = document.querySelector('.contact-form');
+    if (!form) return;
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    const status = form.querySelector('.contact-status');
+    const buttonLabel = submitButton.innerHTML;
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        form.setAttribute('aria-busy', 'true');
+        status.classList.remove('error');
+        status.textContent = 'Sending your message...';
+        submitButton.textContent = 'Sending...';
+
+        try {
+            const response = await fetch(form.action, {
+                method: form.method,
+                body: new FormData(form),
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Your message could not be sent. Please try again.');
+            }
+
+            form.reset();
+            status.textContent = 'Thanks for reaching out! Your message has been sent.';
+        } catch (error) {
+            console.error('Contact form submission failed:', error);
+            status.classList.add('error');
+            status.textContent = error instanceof Error
+                ? error.message
+                : 'Your message could not be sent. Please try again.';
+        } finally {
+            submitButton.disabled = false;
+            submitButton.innerHTML = buttonLabel;
+            form.removeAttribute('aria-busy');
+        }
+    });
+})();
+
 // === Custom Cursor ===
 (function initCustomCursor() {
     const dot = document.getElementById('cursorDot');
@@ -217,59 +261,5 @@ AOS.init({
             hero.style.opacity = 1 - scrollY / (window.innerHeight * 1.2);
         }
     }, { passive: true });
-})();
-
-// Typing effect for hero subtitle
-(function initTypingEffect() {
-    const roles = [
-        'Civil Engineer',
-        'GIS Analyst',
-        'AI/ML Enthusiast',
-        'Web Developer',
-        'Transportation Engineer'
-    ];
-    const typedEl = document.getElementById('typed-text');
-    if (!typedEl) return;
-
-    let roleIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
-    const typeSpeed = 80;
-    const deleteSpeed = 40;
-    const pauseAfterType = 2000;
-    const pauseAfterDelete = 400;
-
-    function tick() {
-        const currentRole = roles[roleIndex];
-
-        if (!isDeleting) {
-            // Typing forward
-            typedEl.textContent = currentRole.substring(0, charIndex + 1);
-            charIndex++;
-
-            if (charIndex === currentRole.length) {
-                // Finished typing — pause then start deleting
-                isDeleting = true;
-                setTimeout(tick, pauseAfterType);
-                return;
-            }
-            setTimeout(tick, typeSpeed);
-        } else {
-            // Deleting
-            typedEl.textContent = currentRole.substring(0, charIndex - 1);
-            charIndex--;
-
-            if (charIndex === 0) {
-                // Finished deleting — move to next role
-                isDeleting = false;
-                roleIndex = (roleIndex + 1) % roles.length;
-                setTimeout(tick, pauseAfterDelete);
-                return;
-            }
-            setTimeout(tick, deleteSpeed);
-        }
-    }
-
-    tick();
 })();
 
