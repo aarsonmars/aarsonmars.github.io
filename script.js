@@ -145,8 +145,8 @@ AOS.init({
 
     // Smooth trailing ring
     function animateRing() {
-        ringX += (mouseX - ringX) * 0.15;
-        ringY += (mouseY - ringY) * 0.15;
+        ringX += (mouseX - ringX) * 0.35;
+        ringY += (mouseY - ringY) * 0.35;
         ring.style.left = ringX + 'px';
         ring.style.top = ringY + 'px';
         requestAnimationFrame(animateRing);
