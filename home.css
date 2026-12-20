@@ -263,11 +263,78 @@ body {
     position: relative;
 }
 
+.hero-network {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-network__route {
+    fill: none;
+    stroke: var(--primary-color);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: hero-route-draw 4.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0.25s forwards;
+}
+
+.hero-network__route--secondary {
+    stroke: var(--accent-color);
+    stroke-width: 1;
+    animation-delay: 0.8s;
+}
+
+.hero-network__node {
+    fill: var(--primary-color);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hero-node-appear 0.6s ease-out 1.5s forwards;
+}
+
+.hero-network__node--delayed {
+    animation-delay: 2.5s;
+}
+
+.hero-network__node--delayed-later {
+    animation-delay: 3.2s;
+}
+
+.hero-network__signal {
+    fill: var(--accent-color);
+    filter: drop-shadow(0 0 5px var(--accent-color));
+}
+
+@keyframes hero-route-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes hero-node-appear {
+    from {
+        opacity: 0;
+        transform: scale(0.65);
+    }
+    to {
+        opacity: 0.75;
+        transform: scale(1);
+    }
+}
+
 .hero-content {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 4rem;
+    position: relative;
+    z-index: 1;
 }
 
 .hero-text {
@@ -902,6 +969,7 @@ footer a {
 .scroll-down {
     position: absolute;
     bottom: 3rem;
+    z-index: 1;
     left: 50%;
     transform: translateX(-50%);
     color: white;
@@ -909,6 +977,25 @@ footer a {
     animation: bounce 2s infinite;
     cursor: pointer;
     z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-network__route,
+    .hero-network__node {
+        animation: none;
+    }
+
+    .hero-network__motion {
+        display: none;
+    }
+
+    .hero-network__route {
+        stroke-dashoffset: 0;
+    }
+
+    .hero-network__node {
+        opacity: 0.75;
+    }
 }
 
 @keyframes bounce {
