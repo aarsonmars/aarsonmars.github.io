@@ -632,6 +632,17 @@ h2 i {
     outline-offset: 4px;
 }
 
+.featured-projects-link {
+    margin: 2rem 0 0;
+    text-align: center;
+}
+
+.featured-projects-link .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 /* Expertise Section */
 .expertise-section h2 {
     margin-bottom: 2rem;

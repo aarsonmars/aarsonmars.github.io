@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const starfield = document.getElementById('starfield');
     if (starfield) {
         const ctx = starfield.getContext('2d');
-        const projectCards = document.querySelectorAll('.project-card');
+        const projectCards = document.querySelectorAll('.selected-project-card');
         const heroSection = document.querySelector('.hero-section');
         let stars = [];
         let animationFrameId;
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         animateRing();
 
-        const hoverTargets = document.querySelectorAll('a, button, .burger, .project-card, .filter-btn');
+        const hoverTargets = document.querySelectorAll('a, button, .burger, .playground-section summary');
         hoverTargets.forEach(el => {
             el.addEventListener('mouseenter', () => {
                 dot.classList.add('hovering');
@@ -179,56 +179,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     })();
 
-    // Project filtering with smooth transitions
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const projectCards = document.querySelectorAll('.project-card');
-
-    filterButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            filterButtons.forEach(btn => btn.classList.remove('active'));
-            button.classList.add('active');
-
-            const filter = button.dataset.filter;
-
-            // Phase 1: hide non-matching cards with animation
-            const toHide = [];
-            const toShow = [];
-
-            projectCards.forEach(card => {
-                const matches = filter === 'all' || card.dataset.category === filter;
-                if (matches) {
-                    toShow.push(card);
-                } else {
-                    toHide.push(card);
-                }
-            });
-
-            // Fade out cards that should be hidden
-            toHide.forEach(card => {
-                card.classList.add('hiding');
-                card.classList.remove('showing');
-            });
-
-            // After the hide animation, actually hide them and reveal matching ones
-            setTimeout(() => {
-                toHide.forEach(card => {
-                    card.classList.add('hidden');
-                    card.classList.remove('hiding');
-                });
-
-                // Show matching cards with staggered reveal
-                toShow.forEach((card, i) => {
-                    card.classList.remove('hidden', 'hiding');
-                    card.classList.add('showing');
-                    // Stagger the reveal
-                    setTimeout(() => {
-                        card.classList.remove('showing');
-                        card.style.animation = 'none';
-                        card.offsetHeight; // force reflow
-                        card.style.animation = `cardReveal 0.4s ease ${i * 0.05}s forwards`;
-                    }, 10);
-                });
-            }, 280);
-        });
-    });
 });

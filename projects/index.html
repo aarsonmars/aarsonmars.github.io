@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0c0c18">
     
     <title>Projects - Sagar Bhandari</title>
-    <meta name="description" content="Explore Sagar Bhandari's projects including web applications and games. Interactive demos of programming and development skills.">
+    <meta name="description" content="Explore Sagar Bhandari's selected transportation, GIS, and machine learning projects, alongside smaller web apps and games.">
     
     <link rel='icon' href='../img/sagar.png'>
     <link rel="stylesheet" href="../about/style.css">
@@ -41,193 +41,149 @@
         <div class="hero-section">
             <div class="hero-text">
                 <h1 class="hero-title">Projects</h1>
-                <p class="hero-subtitle">Things I build when I should be sleeping.</p>
+                <p class="hero-subtitle">A selection of transportation, geospatial, and machine learning projects.</p>
             </div>
         </div>
 
         <div class="projects-section">
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="apps">Apps</button>
-                <button class="filter-btn" data-filter="games">Games</button>
-            </div>
+            <section class="selected-work" aria-labelledby="selected-work-title">
+                <div class="section-heading">
+                    <h2 id="selected-work-title">Selected Work</h2>
+                </div>
 
-            <div class="projects-grid">
-                
-                <a target="_blank" href="./apps/overpass-explorer/index.html" class="project-card" data-category="apps">
-                    <div class="card-content">
-                        <img src="./apps/overpass-explorer/globe-icon.png" alt="Overpass Explorer icon" loading="lazy">
-                        <div class="card-info">
-                            <h3>Overpass Explorer</h3>
-                            <p>Web app for exploring OpenStreetMap data.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
+                <div class="selected-projects-grid">
+                    <article class="selected-project-card">
+                        <a class="selected-project-card-link" href="./apps/InteractivePlot/index.html" aria-label="Open Halifax Collision Data Explorer live demo"></a>
+                        <div class="selected-project-artwork collision-artwork">
+                            <img src="./apps/InteractivePlot/preview.png" alt="Map and collision trend visualization from the Halifax Collision Data Explorer" loading="lazy">
+                            <span class="project-category">Transportation Data</span>
+                        </div>
+                        <div class="selected-project-body">
+                            <h3>Halifax Collision Data Explorer</h3>
+                            <p>Explore Halifax collision patterns through interactive maps, heatmaps, and views of trends by season, time, and road-user safety. Use spatial and temporal controls to investigate patterns across the city.</p>
+                            <div class="tech-tags" aria-label="Technologies">
                                 <span class="tech-tag">Leaflet</span>
+                                <span class="tech-tag">Plotly.js</span>
+                                <span class="tech-tag">JavaScript</span>
+                                <span class="tech-tag">Python</span>
+                            </div>
+                            <div class="selected-project-actions">
+                                <a class="project-action primary-action" href="./apps/InteractivePlot/index.html">Live Demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                <a class="project-action" href="https://github.com/aarsonmars/Halifax_Collision_Data-Interactive-Plot" target="_blank" rel="noopener noreferrer">GitHub <i class="fab fa-github" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="selected-project-card">
+                        <a class="selected-project-card-link" href="./apps/overpass-explorer/index.html" aria-label="Open Overpass Explorer live demo"></a>
+                        <div class="selected-project-artwork overpass-artwork">
+                            <img src="./apps/overpass-explorer/globe-icon.png" alt="" loading="lazy">
+                            <span class="project-category">GIS &amp; OpenStreetMap</span>
+                        </div>
+                        <div class="selected-project-body">
+                            <h3>Overpass Explorer</h3>
+                            <p>Explore and map OpenStreetMap features using category presets or custom queries to the Overpass API. Select an area, retrieve data, and export results in common formats.</p>
+                            <div class="tech-tags" aria-label="Technologies">
+                                <span class="tech-tag">Leaflet</span>
+                                <span class="tech-tag">OpenStreetMap</span>
+                                <span class="tech-tag">JavaScript</span>
                                 <span class="tech-tag">Overpass API</span>
                             </div>
+                            <div class="selected-project-actions">
+                                <a class="project-action primary-action" href="./apps/overpass-explorer/index.html">Live Demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                <a class="project-action" href="https://github.com/aarsonmars/aarsonmars.github.io/tree/master/projects/apps/overpass-explorer" target="_blank" rel="noopener noreferrer">GitHub <i class="fab fa-github" aria-hidden="true"></i></a>
+                            </div>
                         </div>
-                    </div>
-                </a>
+                    </article>
 
-                <a target="_blank" href="./apps/AIRacingSimulator/index.html" class="project-card" data-category="apps">
-                    <div class="card-content">
-                        <i class="fas fa-car" style="font-size: 64px; color: #fff;"></i>
-                        <div class="card-info">
+                    <article class="selected-project-card">
+                        <a class="selected-project-card-link" href="./apps/AIRacingSimulator/index.html" aria-label="Open AI Racing Simulator live demo"></a>
+                        <div class="selected-project-artwork racing-artwork">
+                            <i class="fas fa-car-side" aria-hidden="true"></i>
+                            <span class="project-category">Machine Learning</span>
+                        </div>
+                        <div class="selected-project-body">
                             <h3>AI Racing Simulator</h3>
-                            <p>Train AI cars to race autonomously.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
+                            <p>Neural-network agents learn to drive around a track autonomously through repeated training. Compare tracks, inspect sensors, and watch the best model race.</p>
+                            <div class="tech-tags" aria-label="Technologies">
                                 <span class="tech-tag">Neural Networks</span>
-                                <span class="tech-tag">Canvas</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-                <a target="_blank" href="./apps/PerfectCircle/index.html" class="project-card" data-category="apps">
-                    <div class="card-content">
-                        <img src="./apps/PerfectCircle/forward-restore-icon.png" alt="Perfect Circle icon" loading="lazy">
-                        <div class="card-info">
-                            <h3>Perfect Circle</h3>
-                            <p>Test your skill at drawing a perfect circle.</p>
-                            <div class="tech-tags">
                                 <span class="tech-tag">JavaScript</span>
                                 <span class="tech-tag">Canvas</span>
                             </div>
-                        </div>
-                    </div>
-                </a>
-
-                <a target="_blank" href="./apps/NewtonsCradle/index.html" class="project-card" data-category="apps">
-                    <div class="card-content">
-                        <img src="./apps/NewtonsCradle/icons/icons8-newtons-cradle-64.png" alt="Newton's Cradle icon" loading="lazy">
-                        <div class="card-info">
-                            <h3>Newton's Cradle</h3>
-                            <p>An interactive physics simulation.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">Matter.js</span>
-                                <span class="tech-tag">Physics</span>
+                            <div class="selected-project-actions">
+                                <a class="project-action primary-action" href="./apps/AIRacingSimulator/index.html">Live Demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                <a class="project-action" href="https://github.com/aarsonmars/aarsonmars.github.io/tree/master/projects/apps/AIRacingSimulator" target="_blank" rel="noopener noreferrer">GitHub <i class="fab fa-github" aria-hidden="true"></i></a>
                             </div>
                         </div>
-                    </div>
-                </a>
+                    </article>
 
-                <a target="_blank" href="./apps/InteractivePlot/index.html" class="project-card" data-category="apps">
-                    <div class="card-content">
-                        <i class="fas fa-chart-line" style="font-size: 64px; color: #fff;"></i>
-                        <div class="card-info">
-                            <h3>Halifax Collision Explorer</h3>
-                            <p>Explore collision patterns with an interactive map, heatmap, and trend views.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">Leaflet.js</span>
-                                <span class="tech-tag">Plotly.js</span>
-                                <span class="tech-tag">Python</span>
-                            </div>
+                    <article class="selected-project-card">
+                        <a class="selected-project-card-link" href="https://generatenames.streamlit.app/" target="_blank" rel="noopener noreferrer" aria-label="Open Nepali Name Generator live demo"></a>
+                        <div class="selected-project-artwork names-artwork">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                            <span class="project-category">AI &amp; Machine Learning</span>
                         </div>
-                    </div>
-                </a>
-
-                <a target="_blank" href="https://generatenames.streamlit.app/" class="project-card" data-category="apps">
-                    <div class="card-content">
-                        <i class="fas fa-user" style="font-size: 64px; color: #fff;"></i>
-                        <div class="card-info">
+                        <div class="selected-project-body">
                             <h3>Nepali Name Generator</h3>
-                            <p>Generate Nepali names with AI.</p>
-                            <div class="tech-tags">
+                            <p>An AI-powered Streamlit app for generating Nepali names. The project pairs a Python-based workflow with an interactive web interface.</p>
+                            <div class="tech-tags" aria-label="Technologies">
+                                <span class="tech-tag">AI / ML</span>
                                 <span class="tech-tag">Python</span>
                                 <span class="tech-tag">Streamlit</span>
-                                <span class="tech-tag">AI / ML</span>
+                            </div>
+                            <div class="selected-project-actions">
+                                <a class="project-action primary-action" href="https://generatenames.streamlit.app/" target="_blank" rel="noopener noreferrer">Live Demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                                <a class="project-action" href="https://github.com/aarsonmars/Nepali-Name-Generator" target="_blank" rel="noopener noreferrer">GitHub <i class="fab fa-github" aria-hidden="true"></i></a>
                             </div>
                         </div>
-                    </div>
-                </a>
+                    </article>
+                </div>
+            </section>
 
-                <a target="_blank" href="./games/PianoTiles/index.html" class="project-card" data-category="games">
-                    <div class="card-content">
-                        <img src="./games/PianoTiles/img/pianoTilesSquare.png" alt="Piano Tiles icon" loading="lazy">
-                        <div class="card-info">
-                            <h3>Piano Tiles</h3>
-                            <p>A musical skill game.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">Web Audio</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-    
-                <a target="_blank" href="./games/Wordle/index.html" class="project-card" data-category="games">
-                    <div class="card-content">
-                        <img src="./games/Mathle/grid_small_icon.png" alt="Wordle icon" loading="lazy"> 
-                        <div class="card-info">
-                            <h3>Wordle</h3>
-                            <p>A classic word puzzle game.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">CSS Grid</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-    
-                <a target="_blank" href="./games/Mathle/index.html" class="project-card" data-category="games">
-                    <div class="card-content">
-                        <img src="./games/Mathle/grid_small_icon.png" alt="Mathle icon" loading="lazy">
-                        <div class="card-info">
-                            <h3>Mathle</h3>
-                            <p>A math-based puzzle challenge.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">CSS Grid</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-                
-                <a target="_blank" href="./games/PrimeHangman/index.html" class="project-card" data-category="games">
-                    <div class="card-content">
-                        <img src="./games/PianoTiles/img/17.png" alt="Prime Hangman icon" loading="lazy"> 
-                        <div class="card-info">
-                            <h3>Prime Hangman</h3>
-                            <p>A hangman game with a prime number twist.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">SVG</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-              
-                <a target="_blank" href="./games/FlappyBird/index.html" class="project-card" data-category="games">
-                    <div class="card-content">
-                        <img src="./games/FlappyBird/img/final2.svg" alt="Flappy Bird icon" loading="lazy">
-                        <div class="card-info">
-                            <h3>Flappy Bird</h3>
-                            <p>A clone of the classic mobile game.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">p5.js</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-      
-                <a target="_blank" href="./games/Puzzle/index.html" class="project-card" data-category="games">
-                    <div class="card-content">
-                        <img src="./games/PianoTiles/img/happy.png" alt="Words Puzzle icon" loading="lazy"> 
-                        <div class="card-info">
-                            <h3>Words Puzzle</h3>
-                            <p>A challenging word puzzle game.</p>
-                            <div class="tech-tags">
-                                <span class="tech-tag">JavaScript</span>
-                                <span class="tech-tag">DOM</span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
+            <details class="playground-section">
+                <summary>
+                    <span>
+                        <span class="section-eyebrow">More projects</span>
+                        <strong>Playground</strong>
+                        <span class="playground-intro">Smaller interactive experiments where I explored JavaScript, physics, games, and creative coding.</span>
+                    </span>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <div class="playground-grid">
+                    <a class="playground-card" href="./apps/NewtonsCradle/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-atom" aria-hidden="true"></i>
+                        <span><strong>Newton’s Cradle</strong><small>Interactive physics simulation · Matter.js</small></span>
+                    </a>
+                    <a class="playground-card" href="./apps/PerfectCircle/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-circle" aria-hidden="true"></i>
+                        <span><strong>Perfect Circle</strong><small>Drawing challenge · Canvas</small></span>
+                    </a>
+                    <a class="playground-card" href="./games/Puzzle/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-puzzle-piece" aria-hidden="true"></i>
+                        <span><strong>Words Puzzle</strong><small>Word search game · JavaScript</small></span>
+                    </a>
+                    <a class="playground-card" href="./games/PrimeHangman/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-hashtag" aria-hidden="true"></i>
+                        <span><strong>Prime Hangman</strong><small>Number puzzle game · JavaScript</small></span>
+                    </a>
+                    <a class="playground-card" href="./games/Mathle/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-calculator" aria-hidden="true"></i>
+                        <span><strong>Mathle</strong><small>Math guessing game · JavaScript</small></span>
+                    </a>
+                    <a class="playground-card" href="./games/Wordle/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-font" aria-hidden="true"></i>
+                        <span><strong>Wordle</strong><small>Word guessing game · JavaScript</small></span>
+                    </a>
+                    <a class="playground-card" href="./games/PianoTiles/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-music" aria-hidden="true"></i>
+                        <span><strong>Piano Tiles</strong><small>Musical skill game · Web Audio</small></span>
+                    </a>
+                    <a class="playground-card" href="./games/FlappyBird/index.html" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-dove" aria-hidden="true"></i>
+                        <span><strong>Flappy Bird</strong><small>Arcade game · p5.js</small></span>
+                    </a>
+                </div>
+            </details>
         </div>
     </div>
     
