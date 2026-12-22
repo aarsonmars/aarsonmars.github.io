@@ -68,24 +68,30 @@ class Sensor {
         this.rays.forEach((ray, index) => {
             const reading = this.readings[index];
             const hitPoint = reading?.point || ray.end;
+            const proximity = reading?.normalized ?? 0;
 
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            // Active sensing segment: cool cyan fading toward amber/red as walls get close
+            const grad = ctx.createLinearGradient(ray.start.x, ray.start.y, hitPoint.x, hitPoint.y);
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+            grad.addColorStop(1, proximity > 0.55 ? 'rgba(251, 146, 60, 0.72)' : 'rgba(56, 189, 248, 0.55)');
+            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = grad;
             ctx.beginPath();
             ctx.moveTo(ray.start.x, ray.start.y);
             ctx.lineTo(hitPoint.x, hitPoint.y);
             ctx.stroke();
 
-            ctx.strokeStyle = 'rgba(255, 0, 0, 0.6)';
-            ctx.beginPath();
-            ctx.moveTo(hitPoint.x, hitPoint.y);
-            ctx.lineTo(ray.end.x, ray.end.y);
-            ctx.stroke();
+            if (proximity > 0) {
+                ctx.fillStyle = 'rgba(248, 113, 113, 0.28)';
+                ctx.beginPath();
+                ctx.arc(hitPoint.x, hitPoint.y, 5.5, 0, Math.PI * 2);
+                ctx.fill();
 
-            ctx.fillStyle = '#ff4444';
-            ctx.beginPath();
-            ctx.arc(hitPoint.x, hitPoint.y, 4, 0, Math.PI * 2);
-            ctx.fill();
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(hitPoint.x, hitPoint.y, 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
         });
         ctx.restore();
     }

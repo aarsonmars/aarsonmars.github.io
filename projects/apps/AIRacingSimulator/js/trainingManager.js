@@ -47,6 +47,8 @@ class TrainingManager {
     this.ghostBrain = null;
     this.bestMetadata = null;
     this.lastSummary = null;
+    this.fitnessHistory = [];
+    this.lastImportError = null;
     }
 
     start(seedBrain = null) {
@@ -60,6 +62,8 @@ class TrainingManager {
         this.currentLeader = null;
         this.cars = [];
         this.agentMeta = [];
+        this.fitnessHistory = [];
+        this.lastSummary = null;
         this.#spawnInitialPopulation();
     }
 
@@ -94,10 +98,31 @@ class TrainingManager {
             return;
         }
         
-        // Only render every Nth generation for performance
-        // Still train every generation internally
+        // Render a subtle indicator instead of flashing an empty track on skipped generations
         if (this.renderInterval > 1 && this.generation % this.renderInterval !== 0) {
-            // Skip rendering, but show generation counter
+            const w = this.track?.width || ctx.canvas.clientWidth || 600;
+            const h = this.track?.height || ctx.canvas.clientHeight || 400;
+            ctx.save();
+            ctx.fillStyle = 'rgba(12, 14, 24, 0.78)';
+            ctx.strokeStyle = 'rgba(74, 158, 255, 0.45)';
+            ctx.lineWidth = 1;
+            const pw = 240;
+            const ph = 36;
+            if (typeof ctx.roundRect === 'function') {
+                ctx.beginPath();
+                ctx.roundRect((w - pw) / 2, h - 54, pw, ph, 999);
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                ctx.fillRect((w - pw) / 2, h - 54, pw, ph);
+                ctx.strokeRect((w - pw) / 2, h - 54, pw, ph);
+            }
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`Fast-forwarding · Gen ${this.generation}`, w / 2, h - 36);
+            ctx.restore();
             return;
         }
         
@@ -117,10 +142,10 @@ class TrainingManager {
 
         // Draw ghost car first (behind everything)
         if (this.ghostCar && !this.ghostCar.crashed) {
-            this.ghostCar.draw(ctx, { isGhost: true });
+            this.ghostCar.draw(ctx, { mode: 'ghost' });
         }
 
-        // Draw all cars as simple dots except leader and top performers
+        // Draw all cars: directional chevrons for field, cyan contenders, gold leader with halo
         ranked.forEach(({ car, fitness }, index) => {
             if (!car) return;
 
@@ -128,35 +153,24 @@ class TrainingManager {
             const isTopPerformer = index >= ranked.length - 3 && !isLeader;
 
             if (isLeader) {
-                // Draw leader with highlight
-                car.draw(ctx, { isLeader: true });
                 if (showSensors) {
                     car.sensor.draw(ctx);
                 }
+                car.draw(ctx, { mode: 'leader', showTrail: true });
             } else if (isTopPerformer) {
-                // Draw top 3 performers with slight transparency
                 ctx.save();
-                ctx.globalAlpha = 0.7;
-                car.draw(ctx);
+                ctx.globalAlpha = 0.85;
+                car.draw(ctx, { mode: 'contender', showTrail: false });
                 ctx.restore();
-            } else {
-                // Draw rest as colored dots based on fitness
-                const normalizedFitness = (fitness - minFitness) / fitnessRange;
-                let color;
-                if (car.crashed) {
-                    color = 'rgba(100, 100, 100, 0.4)';
-                } else if (normalizedFitness < 0.33) {
-                    color = `rgba(255, ${Math.floor(normalizedFitness * 3 * 200)}, 0, 0.6)`;
-                } else if (normalizedFitness < 0.67) {
-                    color = `rgba(${Math.floor((1 - (normalizedFitness - 0.33) * 3) * 255)}, 200, 0, 0.6)`;
-                } else {
-                    color = `rgba(0, ${200 + Math.floor((normalizedFitness - 0.67) * 3 * 55)}, 0, 0.7)`;
-                }
-                
-                ctx.fillStyle = color;
+            } else if (car.crashed) {
+                // Subtle faded dot for crashed agents so they don't clutter the road
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
                 ctx.beginPath();
-                ctx.arc(car.x, car.y, 3, 0, Math.PI * 2);
+                ctx.arc(car.x, car.y, 2, 0, Math.PI * 2);
                 ctx.fill();
+            } else {
+                const normalizedFitness = (fitness - minFitness) / fitnessRange;
+                car.draw(ctx, { mode: 'triangle', fitness: normalizedFitness, showTrail: false });
             }
         });
     }
@@ -183,7 +197,8 @@ class TrainingManager {
             leaderFitness: this.currentLeader ? this.currentLeader.fitness ?? 0 : 0,
             bestFitness: this.bestScore,
             bestMetadata: this.bestMetadata,
-            lastSummary: this.lastSummary
+            lastSummary: this.lastSummary,
+            fitnessHistory: this.fitnessHistory
         };
     }
 
@@ -218,20 +233,18 @@ class TrainingManager {
 
             active += 1;
 
-            const previousDistance = car.distanceTravelled;
-            
+            const previousCheckpoints = car.checkpointsPassed || 0;
+
             // Skip expensive particle updates if not rendering
             if (!shouldRender) {
-                car.exhaustParticles = []; // Clear particles to save memory
+                car.exhaustParticles = [];
             }
-            
+
             car.update(null, activeTrack);
-            const distanceGain = car.distanceTravelled - previousDistance;
-            
-            // Update lap tracking
             activeTrack.updateCarCheckpoint(car);
 
-            if (distanceGain < this.minProgress) {
+            const checkpointGain = (car.checkpointsPassed || 0) - previousCheckpoints;
+            if (checkpointGain <= 0) {
                 agent.idleFrames += 1;
             } else {
                 agent.idleFrames = 0;
@@ -297,7 +310,11 @@ class TrainingManager {
         
         // Stop training
         this.stop();
-        
+
+        if (typeof window !== 'undefined' && window.onBestBrainUpdated) {
+            window.onBestBrainUpdated(this.exportBestBrain());
+        }
+
         // Trigger UI notification
         if (typeof window !== 'undefined' && window.onTrainingMastered) {
             window.onTrainingMastered(this.bestMetadata);
@@ -305,22 +322,18 @@ class TrainingManager {
     }
 
     #computeFitness(car) {
-        // Heavily reward distance traveled (main objective)
-        const distanceScore = car.distanceTravelled * 2.0;
-        
-        // Massive bonus for completing laps
+        // Reward forward checkpoint progress instead of raw distance (prevents reversing/spinning exploits)
+        const progressScore = (car.checkpointsPassed || 0) * 25;
+
+        // Large bonus for completing full laps
         const lapBonus = car.lapsCompleted * 5000;
-        
-        // Reward survival but less than distance
-        const survivalBonus = car.framesAlive * 0.2;
-        
-        // Reward maintaining good speed (but don't over-reward it)
-        const speedBonus = Math.max(0, car.getNormalizedSpeed()) * 8;
-        
-        // Penalize crashes by not giving them any distance credit after crash
-        const crashPenalty = car.crashed ? -50 : 0;
-        
-        return Math.max(0, distanceScore + lapBonus + survivalBonus + speedBonus + crashPenalty);
+
+        // Minor tie-breakers for pace and survival
+        const speedBonus = Math.max(0, car.getNormalizedSpeed()) * 4;
+        const survivalBonus = car.framesAlive * 0.05;
+        const crashPenalty = car.crashed ? -25 : 0;
+
+        return Math.max(0, progressScore + lapBonus + speedBonus + survivalBonus + crashPenalty);
     }
 
     #prepareNextGeneration() {
@@ -335,19 +348,27 @@ class TrainingManager {
         const averageFitness = ranked.reduce((sum, agent) => sum + (agent.car.fitness ?? 0), 0) / ranked.length;
         this.lastSummary = {
             generation: this.generation,
-            bestFitness,
+            bestFitness: Number.isFinite(bestFitness) ? bestFitness : 0,
             averageFitness: Number.isFinite(averageFitness) ? averageFitness : 0
         };
+        this.fitnessHistory.push(this.lastSummary);
+        if (this.fitnessHistory.length > 200) {
+            this.fitnessHistory.shift();
+        }
 
         if (bestCar && bestFitness > this.bestScore && bestCar.brain && typeof bestCar.brain.clone === 'function') {
             this.bestScore = bestFitness;
-            this.ghostBrain = this.bestBrain ? this.bestBrain.clone() : null; // Old best becomes ghost
+            this.ghostBrain = this.bestBrain ? this.bestBrain.clone() : null;
             this.bestBrain = bestCar.brain.clone();
             this.bestMetadata = {
                 generation: this.generation,
                 fitness: bestFitness,
+                lapsCompleted: bestCar.lapsCompleted || 0,
                 recordedAt: new Date().toISOString()
             };
+            if (typeof window !== 'undefined' && window.onBestBrainUpdated) {
+                window.onBestBrainUpdated(this.exportBestBrain());
+            }
         }
 
         const parentCount = Math.max(2, Math.round(this.populationSize * this.eliteFraction));
@@ -391,12 +412,14 @@ class TrainingManager {
         this.aliveCount = brains.length;
 
         const start = this.track.getStartPosition();
+        const perpendicularAngle = start.angle + Math.PI / 2;
+        const startLineOffset = -28;
+        const maxLateral = Math.max(0, this.track.trackWidth * 0.28);
 
-        // Spawn ghost car behind the start line
+        // Spawn ghost car slightly behind the start line
         if (this.ghostBrain) {
-            const ghostOffset = -40;
-            const ghostX = start.x + Math.cos(start.angle) * ghostOffset;
-            const ghostY = start.y + Math.sin(start.angle) * ghostOffset;
+            const ghostX = start.x + Math.cos(start.angle) * startLineOffset;
+            const ghostY = start.y + Math.sin(start.angle) * startLineOffset;
             this.ghostCar = new Car(ghostX, ghostY, start.angle, {
                 autonomous: true,
                 brain: this.ghostBrain.clone(),
@@ -407,41 +430,26 @@ class TrainingManager {
             this.ghostCar = null;
         }
 
-        const columns = Math.ceil(Math.sqrt(brains.length));
-        const maxLateralOffset = this.track.trackWidth * 0.4; // Allow spawning within 80% of track width
-        const lateralSpacing = Math.min(10, Math.max(2, maxLateralOffset / ((columns - 1) / 2)));
-        const longitudinalSpacing = 18;
-        const perpendicularAngle = start.angle + Math.PI / 2;
-        const startLineOffset = -40; // Move cars back behind the start line
-
         brains.forEach((brain, index) => {
-            const column = index % columns;
-            const row = Math.floor(index / columns);
-            const lateralOffset = (column - (columns - 1) / 2) * lateralSpacing;
-            const longitudinalOffset = startLineOffset - row * longitudinalSpacing;
+            // Subtle symmetric spread across the safe inner corridor of the start straight
+            const t = brains.length > 1 ? ((index % 5) / 4 - 0.5) * 2 : 0;
+            const lateralOffset = t * maxLateral;
+            const longitudinalOffset = startLineOffset - Math.floor(index / 5) * 4;
 
-            const spawnX = start.x + Math.cos(perpendicularAngle) * lateralOffset + Math.cos(start.angle) * longitudinalOffset;
-            const spawnY = start.y + Math.sin(perpendicularAngle) * lateralOffset + Math.sin(start.angle) * longitudinalOffset;
+            let finalX = start.x + Math.cos(perpendicularAngle) * lateralOffset + Math.cos(start.angle) * longitudinalOffset;
+            let finalY = start.y + Math.sin(perpendicularAngle) * lateralOffset + Math.sin(start.angle) * longitudinalOffset;
 
-            // Ensure spawn position is on track
-            let finalX = spawnX;
-            let finalY = spawnY;
-            if (!this.track.isPointOnTrack(spawnX, spawnY)) {
-                // If outside track, place at track edge in the direction of the offset
-                const dist = Math.hypot(lateralOffset, longitudinalOffset);
-                if (dist > 0) {
-                    const dirX = lateralOffset / dist;
-                    const dirY = longitudinalOffset / dist;
-                    const edgeDist = this.track.trackWidth * 0.45; // Slightly inside track edge
-                    finalX = start.x + dirX * edgeDist;
-                    finalY = start.y + dirY * edgeDist;
-                }
+            // Properly rotated fallback directly along the start centerline if outside track bounds
+            if (!this.track.isPointOnTrack(finalX, finalY)) {
+                finalX = start.x + Math.cos(start.angle) * startLineOffset;
+                finalY = start.y + Math.sin(start.angle) * startLineOffset;
             }
 
             const brainInstance = brain && typeof brain.clone === 'function' ? brain.clone() : brain;
             const car = new Car(finalX, finalY, start.angle, { autonomous: true, brain: brainInstance });
             this.#configureSensor(car);
             car.distanceTravelled = 0;
+            car.checkpointsPassed = 0;
             car.framesAlive = 0;
             car.fitness = 0;
 
@@ -515,44 +523,41 @@ class TrainingManager {
     }
     
     importBrain(data) {
+        this.lastImportError = null;
         try {
-            // Validate data structure
             if (!data || !data.brain) {
-                console.error('Invalid brain data structure - missing data or data.brain');
+                this.lastImportError = 'Missing brain data in model file.';
                 return false;
             }
-            
-            // Log what we're trying to import for debugging
-            console.log('Importing brain with metadata:', {
-                trackName: data.metadata?.trackName,
-                generation: data.metadata?.generation,
-                fitness: data.metadata?.bestFitness,
-                hasLayers: !!data.brain.layers,
-                hasLayerSizes: !!data.brain.layerSizes
-            });
-            
-            // Use the static deserialize method to create the brain
+
+            const sizes = data.brain.layerSizes;
+            if (!Array.isArray(sizes) || sizes.length < 2) {
+                this.lastImportError = 'Invalid network layerSizes array.';
+                return false;
+            }
+            if (sizes[0] !== this.inputSize || sizes[sizes.length - 1] !== 2) {
+                this.lastImportError = `Incompatible topology [${sizes.join('→')}]. Expected ${this.inputSize} inputs and 2 outputs.`;
+                return false;
+            }
+
             const brain = NeuralNetwork.deserialize(data.brain);
-            
             if (!brain) {
-                console.error('Failed to deserialize brain - NeuralNetwork.deserialize returned null/undefined');
+                this.lastImportError = 'Failed to deserialize network weights.';
                 return false;
             }
-            
-            // Set as the best brain
+
             this.bestBrain = brain;
-            this.bestScore = data.metadata?.bestFitness || 0;
+            this.bestScore = Number.isFinite(data.metadata?.bestFitness) ? data.metadata.bestFitness : 0;
             this.bestMetadata = {
-                generation: data.metadata?.generation || 0,
+                generation: data.metadata?.generation ?? 0,
                 recordedAt: data.metadata?.recordedAt || new Date().toISOString(),
-                trackName: data.metadata?.trackName || 'unknown'
+                trackName: data.metadata?.trackName || 'unknown',
+                lapsCompleted: data.metadata?.lapsCompleted ?? 0
             };
-            
-            console.log('✅ Brain imported successfully:', this.bestMetadata);
             return true;
         } catch (error) {
-            console.error('❌ Failed to import brain:', error);
-            console.error('Error details:', error.message, error.stack);
+            this.lastImportError = error.message || 'Failed to parse model data.';
+            console.error('Failed to import brain:', error);
             return false;
         }
     }

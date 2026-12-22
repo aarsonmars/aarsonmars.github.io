@@ -1,224 +1,75 @@
-# AI Racing Simulator 🏎️
+# AI Racing Simulator
 
-An interactive web-based AI racing simulator that trains cars to race autonomously using genetic algorithms and neural networks. Watch as AI cars evolve from random movement to expert racing strategies!
+An interactive browser-based neuroevolution racing simulator built with vanilla JavaScript and HTML5 Canvas. Cars learn to navigate tracks autonomously using a population of feed-forward neural networks evolved with a genetic algorithm—no external libraries or build step required.
 
-![AI Racing Simulator](https://img.shields.io/badge/Status-Active-brightgreen) ![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-blue) ![Canvas](https://img.shields.io/badge/HTML5-Canvas-orange)
+## Live Demo
 
-## 🎮 Live Demo
+[Try it on GitHub Pages](https://aarsonmars.github.io/projects/apps/AIRacingSimulator/)
 
-[🚀 Try it now!](https://aarsonmars.github.io/projects/apps/AIRacingSimulator/)
+## Features
 
-## ✨ Features
+- **Neuroevolution Training:** Population-based genetic algorithm with elitism, fitness-proportionate selection, uniform per-weight crossover, and uniform random mutation.
+- **Built-in Demo AI:** Watch a pre-trained `Oval Circuit` agent drive multi-lap runs immediately from the **Run Model** menu.
+- **Live Neural Network & Fitness History:** Inspect real-time input activations, hidden layer states, outputs (`Throttle`, `Steer`), connection weights, and a live Best vs. Average fitness curve per generation.
+- **5 Smooth Tracks:** Progressive layouts from `Oval Circuit` (Beginner) through `Expert Circuit` (Expert), generated from non-overlapping Catmull-Rom splines with spatial-grid collision indexing and look-ahead checkpoint lap tracking.
+- **Manual, Touch & Autopilot Modes:** Drive with Arrow keys, `WASD`, or on-screen touch controls on mobile/tablet devices, or run the best trained agent autonomously.
+- **Model Persistence & Export:** Best models are automatically saved per track in `localStorage`, can be exported/imported as JSON with topology validation, and restored across sessions.
 
-### 🧠 AI Training System
-- **Genetic Algorithm**: Population-based evolution with crossover and mutation
-- **Neural Networks**: 16-12 neuron architecture with sensor inputs
-- **Auto-Stop**: Automatically stops when cars master the track (3+ laps by 5+ cars)
-- **Progressive Difficulty**: 5 tracks from beginner to expert level
+## Controls & Toolbar
 
-### 🎯 Track System
-- **5 Progressive Tracks**:
-  - 🟢 Oval Circuit (Beginner)
-  - 🟡 Beginner Track (Easy)
-  - 🟠 Intermediate Circuit (Medium)
-  - 🔴 Advanced Circuit (Hard)
-  - ⚫ Expert Circuit (Expert)
-- **Lap Tracking**: Real-time lap counting and completion detection
-- **Checkpoint System**: Accurate lap timing and progress tracking
+- **Train AI / Stop:** Start or stop neuroevolution training.
+- **Run Model / Stop Run:** Launch your saved best agent, try the **Built-in Demo AI (Oval)**, or import a JSON model file.
+- **Sensors Toggle:** Show or hide ray-cast distance sensors and slow training to `1×` steps for inspection.
+- **Neural Network Toggle:** Enable or disable the live network visualizer panel.
+- **Reset:** Return the car to the start line in manual or autopilot mode.
+- **Download:** Export the current best network and metadata as JSON.
+- **Settings:** Adjust evolution parameters, simulation speed, and auto-stop thresholds.
+- **Info:** Open the in-app guide covering controls and network architecture.
 
-### 🎮 Manual Controls
-- **Arrow Keys**: Drive manually (↑ accelerate, ↓ brake, ←→ steer)
-- **Real-time Feedback**: Speed, lap time, and best lap tracking
-- **Collision Detection**: Realistic crash mechanics
+Manual driving uses **Arrow keys**, **WASD**, or touch controls on touch screens. Going off track ends the run and automatically resets after a brief pause.
 
-### ⚙️ Advanced Settings
-- **Population Size**: 5-200 cars (configurable)
-- **Mutation Rate**: 0.01-0.5 (genetic variation control)
-- **Frame Limit**: 300-5000 frames per generation
-- **Render Interval**: Skip generations for faster training
-- **Simulation Speed**: 1-20 steps per update
-- **Auto-Stop Parameters**: Customizable mastery thresholds
+## Technical Details
 
-### 💾 Model Management
-- **Save/Load Models**: Export trained models as JSON files
-- **Track-Aware Naming**: Models include track difficulty in filename
-- **Model Selector**: Choose between current model or load saved models
-- **Metadata Storage**: Generation, fitness, and track information
+### Neural Network
+- **Architecture:** `8 → 16 → 12 → 2` feed-forward network (configurable hidden layers in `js/config.js`).
+- **Inputs (8):** 7 normalized ray-cast wall-distance readings (`0` = far, `1` = close) + normalized car speed (`speed / maxSpeed`).
+- **Outputs (2):** `outputs[0]` = throttle, `outputs[1]` = steering (both continuous in `[-1, 1]`).
+- **Activation:** `tanh` on all hidden and output layers.
 
-### 📊 Real-Time Stats
-- **Training Progress**: Generation counter and alive car count
-- **Performance Metrics**: Best fitness scores and lap times
-- **Visual Feedback**: Training visualization with adjustable speed
+### Genetic Algorithm & Physics
+- **Training Method:** Neuroevolution (no backpropagation / gradient descent).
+- **Selection:** Elitism (top fraction preserved) plus fitness-proportionate parent selection.
+- **Crossover & Mutation:** Uniform per-weight/bias crossover and uniform random perturbation (`mutationRate` default `0.12`, `mutationAmount` default `0.30`).
+- **Fitness:** Rewards forward checkpoint progress and full-lap completion bonuses (preventing reverse/spin exploits), with small speed/survival tie-breakers and a crash penalty.
+- **Collision & Steering:** Checks center plus 4 inset car corners against a spatial-grid index of spline track segments. Steering scales smoothly with speed so slowing down helps tighten cornering radius.
+- **Persistence:** Training settings, default track, and per-track best models are stored in `localStorage`.
 
-## 🚀 How to Use
+## Project Structure
 
-### Quick Start
-1. **Open the simulator** in your web browser
-2. **Select a track** from the dropdown (start with Oval for beginners)
-3. **Click "🧠 Start AI Training"** to begin evolution
-4. **Watch the AI learn** - cars will improve over generations
-5. **Training auto-stops** when cars master the track
-6. **Test the best model** using the trophy button (🏆)
-
-### Manual Driving
-- Use **arrow keys** to drive manually
-- **↑** to accelerate, **↓** to brake/reverse, **←→** to steer
-- Try to beat your lap times!
-
-### Advanced Training
-- **Adjust settings** (⚙️) for different training modes
-- **Change tracks** to train on different difficulties
-- **Save models** (💾) to reuse later
-- **Load saved models** to test or continue training
-
-## 🎯 Controls & Interface
-
-### Header Controls
-- **🧠 Start AI Training**: Begin evolutionary training
-- **🏆 Run Best Model**: Test the trained AI (select from current or saved models)
-- **👁️ Toggle View**: Show/hide sensor rays and adjust training speed
-- **⚙️ Settings**: Configure training parameters
-- **🔄 Reset Car**: Restart manual driving
-- **💾 Download Best Model**: Save trained model as JSON
-- **ℹ️ How to Use**: Comprehensive help guide
-
-### Sidebar
-- **Track Selection**: Choose from 5 difficulty levels
-- **Real-time Stats**: Generation, alive count, fitness scores
-- **Manual Stats**: Speed, lap time, personal best
-
-## 🛠️ Technical Details
-
-### Architecture
-- **Frontend**: Vanilla JavaScript + HTML5 Canvas
-- **AI Engine**: Custom genetic algorithm implementation
-- **Neural Network**: Feed-forward network with backpropagation
-- **Physics**: Real-time car physics with collision detection
-- **Storage**: localStorage for settings and model persistence
-
-### Neural Network Details
-- **Input Layer**: 7 sensors (distances) + speed (8 total)
-- **Hidden Layers**: Configurable (default: 16-12 neurons)
-- **Output Layer**: 2 neurons (steering + acceleration)
-- **Activation**: Tanh for hidden, linear for output
-
-### Genetic Algorithm
-- **Population**: 5-200 individuals per generation
-- **Selection**: Fitness-proportional selection
-- **Crossover**: Single-point crossover
-- **Mutation**: Gaussian noise (0.01-0.5 rate)
-- **Elitism**: Best individuals preserved
-
-### Performance
-- **60 FPS**: Smooth rendering and physics
-- **Configurable Speed**: Training visualization adjustable
-- **Memory Efficient**: Optimized for web browsers
-- **No External Dependencies**: Pure JavaScript implementation
-
-## 🌐 Browser Compatibility
-
-- ✅ **Chrome/Edge**: Full support (recommended)
-- ✅ **Firefox**: Full support
-- ✅ **Safari**: Full support
-- ✅ **Mobile Browsers**: Touch controls supported
-- ⚠️ **Legacy Browsers**: May have reduced performance
-
-### System Requirements
-- **RAM**: 512MB minimum, 1GB recommended
-- **CPU**: Modern processor for smooth training
-- **Storage**: ~10MB for localStorage and saved models
-
-## 📁 Project Structure
-
-```
+```text
 AIRacingSimulator/
-├── index.html          # Main HTML file
-├── styles.css          # Styling and animations
+├── index.html              # App layout, toolbar, touch controls, and modals
+├── styles.css              # Dark UI theme, responsive layout, and touch styling
+├── models/
+│   ├── oval-demo.json      # Exported pre-trained Oval Circuit demo weights
+│   └── oval-demo.js        # file://-safe wrapper exposing the demo model
 ├── js/
-│   ├── config.js       # Game configuration and tracks
-│   ├── main.js         # Game loop and UI management
-│   ├── car.js          # Car physics and manual controls
-│   ├── track.js        # Track rendering and collision
-│   ├── sensors.js      # Distance sensors
-│   ├── neuralNetwork.js # Neural network implementation
-│   ├── trainingManager.js # Genetic algorithm
-│   └── controls.js     # Input handling
-└── README.md          # This file
+│   ├── config.js           # Verified track definitions, physics, sensors, defaults
+│   ├── track.js            # Spline track generation, spatial grid, rendering
+│   ├── sensors.js          # Ray-cast distance sensors
+│   ├── neuralNetwork.js    # Feed-forward network, crossover, mutation, serialization
+│   ├── networkVisualizer.js# HiDPI canvas visualizer for live activations and weights
+│   ├── car.js              # Car kinematics, corner collision, particles, AI control
+│   ├── controls.js         # Keyboard (Arrows/WASD) and touch input handling
+│   ├── trainingManager.js  # Evolution loop, checkpoint fitness, history, validation
+│   └── main.js             # Game loop, UI wiring, fitness chart, model persistence
+└── README.md               # This file
 ```
 
-## 🎓 Educational Value
+## Running Locally
 
-This project demonstrates:
-- **Machine Learning**: Neural networks and genetic algorithms
-- **Computer Graphics**: HTML5 Canvas rendering
-- **Game Physics**: Realistic car movement and collision
-- **Algorithm Optimization**: Evolutionary computation
-- **Web Development**: Modern JavaScript and responsive design
+Open `index.html` directly in a modern browser, or serve the portfolio root with any static HTTP server. No build step or external dependencies are needed.
 
-Perfect for:
-- Learning AI/ML concepts
-- Computer science education
-- Portfolio projects
-- Demonstrating programming skills
+## Author
 
-## 🚀 Future Enhancements
-
-Based on the improvement roadmap, planned features include:
-
-### High Priority
-- **Training Analytics Dashboard** 📊
-- **Model Comparison & Leaderboard** 🏆
-- **Ghost Replay System** 👻
-- **Training Presets** 🎯
-- **Interactive Track Editor** 🛣️
-- **Neural Network Visualization** 🧠
-
-### Medium Priority
-- **Mobile Optimization** 📱
-- **Advanced Training Features** ⚡
-- **Visual Polish** ✨
-- **Sound Effects** 🔊
-- **Tutorial System** 📚
-
-### Advanced Features
-- **Multiplayer Ghost Racing** 🏁
-- **3D Track Mode** 🎮
-- **Different AI Algorithms** 🤖
-- **Car Customization** 🚗
-
-## 🤝 Contributing
-
-This project welcomes contributions! Areas for improvement:
-
-1. **Performance Optimization**: Web Workers, WebAssembly
-2. **New Features**: From the improvement roadmap
-3. **Bug Fixes**: Testing across different browsers
-4. **Documentation**: Code comments and tutorials
-5. **Accessibility**: Screen reader support, keyboard navigation
-
-### Development Setup
-1. Clone the repository
-2. Open `index.html` in a modern web browser
-3. No build process required - pure client-side JavaScript
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 🙏 Acknowledgments
-
-- Built with vanilla JavaScript and HTML5 Canvas
-- Inspired by evolutionary algorithms and reinforcement learning
-- Part of the [Sagar Bhandari Portfolio](https://aarsonmars.github.io/)
-
-## 📞 Contact
-
-**Sagar Bhandari**
-- Portfolio: [aarsonmars.github.io](https://aarsonmars.github.io/)
-- GitHub: [@aarsonmars](https://github.com/aarsonmars)
-- LinkedIn: [aarsonmars](https://www.linkedin.com/in/aarsonmars/)
-
----
-
-*Experience the future of autonomous driving - train your own AI race car today!* 🏎️💨🤖</content>
-<parameter name="filePath">e:\PRJCTS\Personal-Website\projects\apps\AIRacingSimulator\README.md
+**Sagar Bhandari** · [Portfolio](https://aarsonmars.github.io/) · [GitHub](https://github.com/aarsonmars) · [LinkedIn](https://www.linkedin.com/in/aarsonmars/)

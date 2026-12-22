@@ -3,37 +3,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Racing Simulator</title>
+    <meta name="theme-color" content="#0c0c18">
+    <title>AI Racing Simulator · Sagar Bhandari</title>
+    <meta name="description" content="Interactive neuroevolution racing simulator built with vanilla JavaScript and HTML5 Canvas.">
+    <link rel="icon" href="../../../img/sagar.png">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
+    <div class="app-shell">
         <header class="page-header">
-            <div class="title-wrap">
-                <h1>AI Racing Simulator</h1>
+            <div class="brand-group">
+                <a href="../../../projects/index.html" class="back-link" aria-label="Back to projects">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                    <span>Projects</span>
+                </a>
+                <div class="title-wrap">
+                    <h1>AI Racing Simulator</h1>
+                    <p class="subtitle">Neuroevolution · HTML5 Canvas</p>
+                </div>
             </div>
-            <div class="header-controls">
-                <button id="trainingToggle" title="Start AI Training">🧠</button>
-                <button id="runModelBtn" class="secondary" title="Run Best Model">🏆</button>
-                <button id="viewToggle" title="Toggle View">👁️</button>
-                <button id="toggleNetworkViz" title="Toggle Neural Network Visualization">🧠👁️</button>
-                <button id="settingsBtn" title="Settings">⚙️</button>
-                <button id="infoBtn" title="How to Use">ℹ️</button>
+
+            <div class="header-controls" role="toolbar" aria-label="Simulation controls">
+                <button id="trainingToggle" class="ctrl-btn ctrl-primary" type="button" aria-pressed="false" title="Start or stop AI training">
+                    <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>
+                    <svg class="icon icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>
+                    <span class="btn-label">Train AI</span>
+                </button>
+
+                <button id="runModelBtn" class="ctrl-btn ctrl-secondary" type="button" aria-pressed="false" title="Run trained or saved model">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6 6.6.9-4.8 4.6 1.1 6.5L12 16.9 6.2 20l1.1-6.5L2.5 8.9 9.1 8z"/></svg>
+                    <span class="btn-label">Run Model</span>
+                </button>
+
+                <span class="toolbar-divider" aria-hidden="true"></span>
+
+                <button id="viewToggle" class="ctrl-btn icon-btn" type="button" aria-pressed="false" aria-label="Toggle sensor rays" title="Toggle sensor rays">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.8l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+                </button>
+
+                <button id="toggleNetworkViz" class="ctrl-btn icon-btn" type="button" aria-pressed="false" aria-label="Toggle neural network visualization" title="Toggle neural network view">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6l3 2.5M7 12l3-2.5M7 12l3 2.5M7 18l3-2.5M14 9l3 2.5M14 15l3-2.5"/></svg>
+                </button>
+
+                <button id="resetCarBtn" class="ctrl-btn icon-btn" type="button" aria-label="Reset car" title="Reset car to start line">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+
+                <button id="saveModelBtn" class="ctrl-btn icon-btn" type="button" disabled aria-label="Download best model" title="Download best trained model (JSON)">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+                </button>
+
+                <button id="settingsBtn" class="ctrl-btn icon-btn" type="button" aria-label="Training settings" title="Training settings">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+
+                <button id="infoBtn" class="ctrl-btn icon-btn" type="button" aria-label="How to use" title="How to use">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>
+                </button>
             </div>
         </header>
-        
+
         <main class="main-content">
-            <div class="game-container">
-                <canvas id="gameCanvas"></canvas>
-            </div>
-            
-            <div class="sidebar">
-                <div class="track-selector">
+            <section class="stage-column">
+                <div class="game-container">
+                    <canvas id="gameCanvas"></canvas>
+                    <div class="canvas-hud" id="canvasHud" aria-hidden="true">
+                        <span class="hud-chip hud-track">
+                            <strong id="hudTrackName">Oval Circuit</strong>
+                            <span class="hud-sep">·</span>
+                            <span id="hudTrackDiff" class="hud-diff">Beginner</span>
+                        </span>
+                        <span class="hud-chip hud-legend" id="hudLegend">
+                            <span class="swatch swatch-player"></span>You
+                        </span>
+                    </div>
+                    <div class="touch-controls" id="touchControls" aria-label="Touch driving controls">
+                        <div class="touch-group">
+                            <button type="button" class="touch-btn" data-control="left" aria-label="Steer left">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                            </button>
+                            <button type="button" class="touch-btn" data-control="right" aria-label="Steer right">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                            </button>
+                        </div>
+                        <div class="touch-group">
+                            <button type="button" class="touch-btn" data-control="backward" aria-label="Brake or reverse">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <button type="button" class="touch-btn touch-gas" data-control="forward" aria-label="Accelerate">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel network-visualizer-panel" id="networkPanel">
+                    <div class="panel-header collapsible" data-target="networkContent">
+                        <h3>Neural Network</h3>
+                        <span class="panel-meta">Live Activations &amp; Weights</span>
+                        <svg class="collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="panel-content" id="networkContent">
+                        <div class="network-viz-container" id="networkVizContainer">
+                            <canvas id="networkCanvas"></canvas>
+                            <div class="network-viz-hint" id="networkVizHint">
+                                <p>Toggle the <strong>Neural Network</strong> button in the toolbar, then start <strong>Train AI</strong> or <strong>Run Model</strong> to inspect live activations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="panel stats-panel">
+                    <div class="panel-header collapsible" data-target="statsContent">
+                        <h3>Telemetry</h3>
+                        <span id="modeLabel" class="mode-badge mode-manual">Manual</span>
+                        <svg class="collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="panel-content" id="statsContent">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-label">Speed</span>
+                                <span class="stat-value"><span id="speed">0</span> <small>km/h</small></span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Lap Time</span>
+                                <span class="stat-value"><span id="lapTime">0.00</span><small>s</small></span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Best Lap</span>
+                                <span class="stat-value" id="bestTime">--</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Generation</span>
+                                <span class="stat-value" id="generation">--</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Alive</span>
+                                <span class="stat-value"><span id="aliveCount">--</span><small class="stat-denom">/<span id="population">--</span></small></span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Best Fitness</span>
+                                <span class="stat-value" id="bestFitness">--</span>
+                            </div>
+                        </div>
+
+                        <div class="lap-progress-wrap">
+                            <div class="fitness-chart-header">
+                                <span class="stat-label">Lap Progress</span>
+                                <span class="lap-progress-pct" id="lapProgressPct">0%</span>
+                            </div>
+                            <div class="lap-progress-track">
+                                <div class="lap-progress-fill" id="lapProgressFill"></div>
+                            </div>
+                        </div>
+
+                        <div class="fitness-chart-wrap">
+                            <div class="fitness-chart-header">
+                                <span class="stat-label">Fitness History</span>
+                                <span class="fitness-legend">
+                                    <span class="legend-dot legend-best"></span>Best
+                                    <span class="legend-dot legend-avg"></span>Avg
+                                </span>
+                            </div>
+                            <canvas id="fitnessCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel track-selector">
                     <div class="panel-header collapsible" data-target="trackContent">
-                        <h3>Track Selection</h3>
-                        <span class="collapse-icon">▼</span>
+                        <h3>Track</h3>
+                        <svg class="collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                     </div>
                     <div class="panel-content" id="trackContent">
+                        <label for="trackSelector" class="field-label">Circuit Difficulty</label>
                         <select id="trackSelector">
                             <option value="oval">Oval Circuit (Beginner)</option>
                             <option value="beginner">Beginner Track (Easy)</option>
@@ -42,54 +187,37 @@
                             <option value="expert">Expert Circuit (Expert)</option>
                         </select>
                         <div class="track-buttons">
-                            <button id="changeTrackBtn" class="track-change-btn">Change Track</button>
-                            <button id="resetTrackBtn" class="track-reset-btn">Reset Default</button>
+                            <button id="changeTrackBtn" class="btn btn-primary" type="button">Load Track</button>
+                            <button id="resetTrackBtn" class="btn btn-ghost" type="button">Default</button>
                         </div>
                     </div>
                 </div>
-                
-                <div class="stats-panel">
-                    <div class="panel-header collapsible" data-target="statsContent">
-                        <h3>Stats</h3>
-                        <span class="collapse-icon">▼</span>
+
+                <div class="panel quick-hints">
+                    <div class="panel-header">
+                        <h3>Controls</h3>
                     </div>
-                    <div class="panel-content" id="statsContent">
-                        <p>Mode: <span id="modeLabel">Manual</span></p>
-                        <p>Speed: <span id="speed">0</span> km/h</p>
-                        <p>Lap Time: <span id="lapTime">0.00</span>s</p>
-                        <p>Record: <span id="bestTime">--</span></p>
-                        <p>Generation: <span id="generation">--</span></p>
-                        <p>Alive: <span id="aliveCount">--</span>/<span id="population">--</span></p>
-                        <p>Best Fitness: <span id="bestFitness">--</span></p>
+                    <div class="key-hints">
+                        <div><kbd>↑</kbd> <kbd>W</kbd> <span>Accelerate</span></div>
+                        <div><kbd>↓</kbd> <kbd>S</kbd> <span>Brake / Reverse</span></div>
+                        <div><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> <span>Steer</span></div>
+                        <div><kbd>R</kbd> <span>Reset Car</span></div>
                     </div>
                 </div>
-                
-                <div class="network-visualizer-panel">
-                    <div class="panel-header collapsible" data-target="networkContent">
-                        <h3>🧠 Neural Network</h3>
-                        <span class="collapse-icon">▼</span>
-                    </div>
-                    <div class="panel-content" id="networkContent">
-                        <div class="network-viz-container" id="networkVizContainer">
-                            <canvas id="networkCanvas"></canvas>
-                            <div class="network-viz-hint" id="networkVizHint">
-                                <p>Click 🧠👁️ button in header, then:</p>
-                                <p>• Start <strong>AI Training</strong> (🧠) to see the leader's brain</p>
-                                <p>• Run <strong>Best Model</strong> (🏆) to see autopilot brain</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </aside>
         </main>
     </div>
-    
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
     <!-- Success Modal -->
-    <div id="successModal" class="modal">
+    <div id="successModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
         <div class="modal-content success-modal">
             <div class="modal-header">
-                <span class="success-icon">🎉</span>
-                <h2>Track Mastered!</h2>
+                <div class="modal-icon-badge badge-success">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+                <h2 id="successModalTitle">Track Mastered</h2>
             </div>
             <div class="modal-body">
                 <div class="success-stats">
@@ -106,193 +234,180 @@
                         <span class="stat-value" id="modalFitness">--</span>
                     </div>
                 </div>
-                <p class="success-message">Your AI has successfully mastered this track! The best model has been saved automatically.</p>
+                <p class="success-message">The population met the auto-stop mastery threshold. You can watch the best agent drive or export its weights as JSON.</p>
                 <div class="modal-actions">
-                    <button id="testModelBtn" class="modal-btn primary">Test Model</button>
-                    <button id="saveModalBtn" class="modal-btn secondary">Download Model</button>
-                    <button id="closeModalBtn" class="modal-btn">Close</button>
+                    <button id="testModelBtn" class="btn btn-primary" type="button">Run Best Model</button>
+                    <button id="saveModalBtn" class="btn btn-secondary" type="button">Download JSON</button>
+                    <button id="closeModalBtn" class="btn btn-ghost" type="button">Close</button>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Settings Modal -->
-    <div id="settingsModal" class="modal">
+    <div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
         <div class="modal-content settings-modal">
             <div class="modal-header">
-                <span class="settings-icon">⚙️</span>
-                <h2>Training Settings</h2>
-                <button class="close-btn" id="closeSettingsBtn">&times;</button>
+                <h2 id="settingsModalTitle">Training Settings</h2>
+                <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="Close settings">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="settings-section">
-                    <h3>Training Parameters</h3>
-                    <div class="setting-item">
-                        <label for="populationSize">Population Size</label>
-                        <input type="number" id="populationSize" min="5" max="200" step="5">
-                        <span class="setting-hint">More cars = better learning but slower (5-200)</span>
+                    <h3>Evolution Parameters</h3>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="populationSize">Population Size</label>
+                            <input type="number" id="populationSize" min="5" max="200" step="5">
+                            <span class="setting-hint">5–200 agents per generation</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="mutationRate">Mutation Rate</label>
+                            <input type="number" id="mutationRate" min="0.01" max="0.5" step="0.01">
+                            <span class="setting-hint">0.05–0.20 recommended</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="frameLimit">Frame Limit</label>
+                            <input type="number" id="frameLimit" min="300" max="5000" step="100">
+                            <span class="setting-hint">Max frames per generation (300–5000)</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="renderInterval">Render Interval</label>
+                            <input type="number" id="renderInterval" min="1" max="100" step="1">
+                            <span class="setting-hint">Draw every Nth generation (1–100)</span>
+                        </div>
                     </div>
                     <div class="setting-item">
-                        <label for="mutationRate">Mutation Rate</label>
-                        <input type="number" id="mutationRate" min="0.01" max="0.5" step="0.01">
-                        <span class="setting-hint">How much genes change (0.05-0.20 recommended)</span>
-                    </div>
-                    <div class="setting-item">
-                        <label for="frameLimit">Frame Limit</label>
-                        <input type="number" id="frameLimit" min="300" max="5000" step="100">
-                        <span class="setting-hint">Max frames per generation (300-5000)</span>
-                    </div>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>Visualization</h3>
-                    <div class="setting-item">
-                        <label for="renderInterval">Render Interval</label>
-                        <input type="number" id="renderInterval" min="1" max="100" step="1">
-                        <span class="setting-hint">Render every Nth generation (1-100, higher = faster)</span>
-                    </div>
-                    <div class="setting-item">
-                        <label for="simulationSpeed">Simulation Speed</label>
+                        <label for="simulationSpeed">Simulation Speed: <strong id="speedValue">3</strong>x steps</label>
                         <input type="range" id="simulationSpeed" min="1" max="20" step="1">
-                        <span class="setting-hint">Steps per update: <span id="speedValue">10</span> (1-20)</span>
+                        <span class="setting-hint">Physics updates per training tick (1–20)</span>
                     </div>
                 </div>
-                
+
                 <div class="settings-section">
                     <h3>Auto-Stop</h3>
                     <div class="setting-item">
                         <label class="checkbox-label">
                             <input type="checkbox" id="autoStopEnabled">
-                            <span>Enable Auto-Stop</span>
+                            <span>Stop automatically when track is mastered</span>
                         </label>
-                        <span class="setting-hint">Stop training when track is mastered</span>
                     </div>
-                    <div class="setting-item">
-                        <label for="autoStopLaps">Required Laps</label>
-                        <input type="number" id="autoStopLaps" min="1" max="20" step="1">
-                        <span class="setting-hint">Laps needed to consider track mastered (1-20)</span>
-                    </div>
-                    <div class="setting-item">
-                        <label for="autoStopCars">Required Cars</label>
-                        <input type="number" id="autoStopCars" min="1" max="50" step="1">
-                        <span class="setting-hint">Cars that must complete laps (1-50)</span>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="autoStopLaps">Required Laps</label>
+                            <input type="number" id="autoStopLaps" min="1" max="20" step="1">
+                            <span class="setting-hint">Consecutive laps per car (1–20)</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="autoStopCars">Required Cars</label>
+                            <input type="number" id="autoStopCars" min="1" max="50" step="1">
+                            <span class="setting-hint">Cars meeting lap target (1–50)</span>
+                        </div>
                     </div>
                 </div>
-                
+
                 <div class="modal-actions">
-                    <button id="saveSettingsBtn" class="modal-btn primary">Apply Settings</button>
-                    <button id="resetSettingsBtn" class="modal-btn secondary">Reset to Default</button>
+                    <button id="saveSettingsBtn" class="btn btn-primary" type="button">Apply Settings</button>
+                    <button id="resetSettingsBtn" class="btn btn-ghost" type="button">Reset Defaults</button>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Info Modal -->
-    <div id="infoModal" class="modal">
+    <div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
         <div class="modal-content info-modal">
             <div class="modal-header">
-                <span class="info-icon">ℹ️</span>
-                <h2>AI Racing Simulator</h2>
-                <button class="close-btn" id="closeInfoBtn">&times;</button>
+                <h2 id="infoModalTitle">How It Works</h2>
+                <button class="close-btn" id="closeInfoBtn" type="button" aria-label="Close guide">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="info-section">
-                    <h3>🎮 Manual Controls</h3>
-                    <p><strong>Arrow Keys:</strong> Drive the car manually</p>
-                    <p><strong>↑:</strong> Accelerate</p>
-                    <p><strong>↓:</strong> Brake/Reverse</p>
-                    <p><strong>←/→:</strong> Steer left/right</p>
+                    <h3>Manual Driving</h3>
+                    <p>Use <strong>Arrow keys</strong> or <strong>WASD</strong> to accelerate, brake/reverse, and steer. Leaving the road ends the run and auto-resets briefly afterward, or click the <strong>Reset</strong> button anytime.</p>
                 </div>
-                
+
                 <div class="info-section">
-                    <h3>🧠 AI Training</h3>
-                    <p><strong>Start Training:</strong> Click the brain icon (🧠) to let AI cars learn</p>
-                    <p><strong>How it Works:</strong> Uses genetic algorithm with neural networks. Cars evolve over generations to find the optimal racing strategy.</p>
-                    <p><strong>Auto-Stop:</strong> Training automatically stops when multiple cars master the track (configurable in settings)</p>
+                    <h3>Neuroevolution Training</h3>
+                    <p>Click <strong>Train AI</strong> to evolve a population of feed-forward neural networks (<code>8 → 16 → 12 → 2</code>, <code>tanh</code> activations on all layers) using fitness-proportionate selection, elitism, uniform per-weight crossover, and uniform random mutation.</p>
+                    <p>Each agent receives 7 normalized ray-cast wall-distance readings plus normalized speed and outputs continuous <strong>throttle</strong> and <strong>steering</strong> commands.</p>
                 </div>
-                
+
                 <div class="info-section">
-                    <h3>🏆 Running Models</h3>
-                    <p><strong>Test Best Model:</strong> Click trophy icon (🏆) to watch the best AI drive</p>
-                    <p><strong>Save Model:</strong> Download trained models with the save icon (💾)</p>
-                    <p><strong>Track Selection:</strong> Train different models on 5 difficulty levels</p>
-                </div>
-                
-                <div class="info-section">
-                    <h3>⚙️ Settings</h3>
-                    <p><strong>Population Size:</strong> More cars = better learning but slower</p>
-                    <p><strong>Mutation Rate:</strong> Controls genetic variation (0.05-0.20 recommended)</p>
-                    <p><strong>Simulation Speed:</strong> Adjust visual pacing during training</p>
-                    <p><strong>Render Interval:</strong> Skip generations for faster training</p>
-                </div>
-                
-                <div class="info-section">
-                    <h3>👁️ View Toggle</h3>
-                    <p><strong>Toggle View:</strong> Show/hide sensor rays and slow down training for detailed observation</p>
-                </div>
-                
-                <div class="info-section">
-                    <h3>🧠 Neural Network Visualization</h3>
-                    <p><strong>View the AI Brain:</strong> Click the 🧠👁️ button in the header to see how the AI thinks in real-time</p>
-                    <p><strong>What You'll See:</strong></p>
-                    <ul style="margin-left: 20px; margin-top: 8px;">
-                        <li>Input neurons showing sensor readings and speed</li>
-                        <li>Hidden layers processing the information</li>
-                        <li>Output neurons controlling steering and throttle</li>
-                        <li>Connection weights (green = positive, red = negative)</li>
-                        <li>Live activation values as the AI makes decisions</li>
+                    <h3>Toolbar Reference</h3>
+                    <ul>
+                        <li><strong>Train AI / Stop:</strong> Start or stop evolutionary training (fitness rewards forward checkpoint progress).</li>
+                        <li><strong>Run Model:</strong> Launch your saved best agent, try the <strong>Built-in Demo AI (Oval)</strong>, or import a JSON model.</li>
+                        <li><strong>Sensors:</strong> Show or hide ray-cast distance sensors and slow training to 1x for inspection.</li>
+                        <li><strong>Neural Network:</strong> Toggle live visualization of the active agent’s weights and activations.</li>
+                        <li><strong>Download:</strong> Export the current best network and metadata as JSON (best models are also auto-saved per track in <code>localStorage</code>).</li>
+                        <li><strong>Settings:</strong> Tune population size, mutation rate, speed, render interval, and auto-stop criteria.</li>
                     </ul>
-                    <p><strong>During Training:</strong> Shows the leader car's brain</p>
-                    <p><strong>During Autopilot:</strong> Shows the running model's brain</p>
                 </div>
-                
+
                 <div class="modal-actions">
-                    <button id="closeInfoModalBtn" class="modal-btn primary">Got it!</button>
+                    <button id="closeInfoModalBtn" class="btn btn-primary" type="button">Got it</button>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Model Selector Modal -->
-    <div id="modelSelectorModal" class="modal">
+    <div id="modelSelectorModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modelSelectorTitle">
         <div class="modal-content model-selector-modal">
             <div class="modal-header">
-                <span class="model-icon">🏆</span>
-                <h2>Select Model to Run</h2>
-                <button class="close-btn" id="closeModelSelectorBtn">&times;</button>
+                <h2 id="modelSelectorTitle">Select Model</h2>
+                <button class="close-btn" id="closeModelSelectorBtn" type="button" aria-label="Close model selector">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="model-options">
-                    <div class="model-option" id="runCurrentModelBtn">
+                    <button type="button" class="model-option" id="runCurrentModelBtn">
                         <div class="model-info">
-                            <span class="model-icon-large">🧠</span>
+                            <span class="model-icon-badge">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6 6.6.9-4.8 4.6 1.1 6.5L12 16.9 6.2 20l1.1-6.5L2.5 8.9 9.1 8z"/></svg>
+                            </span>
                             <div>
                                 <h3>Current Best Model</h3>
-                                <p>Run the currently trained model</p>
+                                <p>Run the best agent for this track</p>
                                 <p class="model-meta" id="currentModelMeta">No model trained yet</p>
                             </div>
                         </div>
-                    </div>
-                    
+                    </button>
+
+                    <button type="button" class="model-option" id="loadDemoModelBtn">
+                        <div class="model-info">
+                            <span class="model-icon-badge badge-success">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>
+                            </span>
+                            <div>
+                                <h3>Built-in Demo AI (Oval)</h3>
+                                <p>Watch a pre-trained agent complete laps immediately</p>
+                                <p class="model-meta">Topology: 8 → 16 → 12 → 2 · Verified multi-lap</p>
+                            </div>
+                        </div>
+                    </button>
+
                     <div class="model-divider">OR</div>
-                    
+
                     <div class="model-option upload-option">
                         <div class="model-info">
-                            <span class="model-icon-large">📁</span>
+                            <span class="model-icon-badge">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+                            </span>
                             <div>
-                                <h3>Load Saved Model</h3>
-                                <p>Upload a previously saved model file</p>
+                                <h3>Load Saved JSON</h3>
+                                <p>Import a previously exported model file</p>
                             </div>
                         </div>
                         <input type="file" id="modelFileInput" accept=".json" style="display: none;">
-                        <button id="uploadModelBtn" class="modal-btn secondary">Choose File</button>
+                        <button id="uploadModelBtn" class="btn btn-ghost" type="button">Choose File</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <script src="js/config.js"></script>
+    <script src="models/oval-demo.js"></script>
     <script src="js/track.js"></script>
     <script src="js/sensors.js"></script>
     <script src="js/neuralNetwork.js"></script>

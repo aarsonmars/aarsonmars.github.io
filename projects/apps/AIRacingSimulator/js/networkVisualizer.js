@@ -1,6 +1,6 @@
 /**
  * Neural Network Visualizer
- * Displays the neural network structure with live activations and weights
+ * Displays live network topology, connection weights, and neuron activations.
  */
 class NetworkVisualizer {
     constructor(canvasId) {
@@ -13,329 +13,309 @@ class NetworkVisualizer {
         this.brain = null;
         this.inputs = [];
         this.outputs = [];
-        this.activations = []; // Stores activation values for all layers
+        this.activations = [];
         this.enabled = false;
-        this.neuronRadius = 12;
-        this.layerSpacing = 120;
-        this.neuronSpacing = 35;
         this.showWeights = true;
-        this.animationFrame = 0;
-        
-        // Color schemes
+        this.width = 0;
+        this.height = 0;
+
         this.colors = {
-            positive: '#00ff88',
-            negative: '#ff4444',
-            neutral: '#888888',
-            background: 'rgba(20, 20, 30, 0.95)',
-            neuronInactive: '#2a2a3a',
-            neuronActive: '#00ff88',
-            text: '#ffffff',
-            inputLabel: '#4488ff',
-            outputLabel: '#ff8844'
+            positive: '#34d399',
+            negative: '#f87171',
+            neutral: '#475569',
+            background: '#0f1220',
+            neuronInactive: '#1e2438',
+            text: '#f1f5f9',
+            textMuted: '#94a3b8',
+            inputLabel: '#60a5fa',
+            outputLabel: '#fbbf24'
         };
-        
-        // Input/Output labels
+
+        // Matches Car.#decideAutonomousControls(): outputs[0] = throttle, outputs[1] = steering
         this.inputLabels = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'Speed'];
-        this.outputLabels = ['Steer', 'Throttle'];
-        
+        this.outputLabels = ['Throttle', 'Steer'];
+
         this.resize();
         window.addEventListener('resize', () => this.resize());
+
+        if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+            this.resizeObserver = new ResizeObserver(() => this.resize());
+            this.resizeObserver.observe(this.canvas.parentElement);
+        }
     }
-    
+
     resize() {
         if (!this.canvas) return;
         const rect = this.canvas.getBoundingClientRect();
-        this.canvas.width = rect.width;
-        this.canvas.height = rect.height;
+        if (rect.width <= 0 || rect.height <= 0) {
+            return;
+        }
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = rect.width;
+        this.height = rect.height;
+        this.canvas.width = Math.round(rect.width * dpr);
+        this.canvas.height = Math.round(rect.height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (this.enabled && this.brain && this.inputs.length > 0) {
+            this.render();
+        } else {
+            this.clear();
+        }
     }
-    
+
     setBrain(brain) {
         this.brain = brain;
         if (brain) {
             this.activations = new Array(brain.layers.length + 1).fill(null).map(() => []);
         }
     }
-    
+
     setEnabled(enabled) {
         this.enabled = enabled;
-        if (!enabled) {
+        if (enabled) {
+            this.resize();
+        } else {
             this.clear();
         }
     }
-    
+
     toggle() {
         this.setEnabled(!this.enabled);
         return this.enabled;
     }
-    
+
     clear() {
-        if (!this.ctx) return;
+        if (!this.ctx || !this.width || !this.height) return;
         this.ctx.fillStyle = this.colors.background;
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.fillRect(0, 0, this.width, this.height);
     }
-    
-    /**
-     * Update and render the network with current inputs and outputs
-     */
+
     update(brain, inputs, outputs) {
-        if (!this.enabled || !this.canvas || !brain) return;
-        
+        if (!this.enabled || !this.canvas || !brain || !inputs || !inputs.length) return;
+        if (!this.width || !this.height) {
+            this.resize();
+            if (!this.width || !this.height) return;
+        }
+
         this.brain = brain;
-        this.inputs = inputs || [];
+        this.inputs = inputs;
         this.outputs = outputs || [];
-        
-        // Compute all activations through the network
+
         this.computeActivations();
-        
-        // Render
         this.render();
-        
-        this.animationFrame++;
     }
-    
+
     computeActivations() {
         if (!this.brain || !this.inputs.length) return;
-        
-        // Store input layer activations
+
         this.activations[0] = this.inputs.slice();
-        
-        // Compute activations for each layer
-        let currentActivations = this.inputs.slice();
+        let current = this.inputs.slice();
+
         this.brain.layers.forEach((layer, layerIndex) => {
-            const nextActivations = [];
+            const next = new Array(layer.biases.length);
             for (let neuron = 0; neuron < layer.biases.length; neuron++) {
                 let sum = layer.biases[neuron];
                 const weights = layer.weights[neuron];
                 for (let w = 0; w < weights.length; w++) {
-                    sum += weights[w] * currentActivations[w];
+                    sum += weights[w] * (current[w] ?? 0);
                 }
-                // Apply activation function (tanh)
-                nextActivations.push(Math.tanh(sum));
+                next[neuron] = Math.tanh(sum);
             }
-            this.activations[layerIndex + 1] = nextActivations;
-            currentActivations = nextActivations;
+            this.activations[layerIndex + 1] = next;
+            current = next;
         });
     }
-    
+
     render() {
-        if (!this.ctx || !this.brain) return;
-        
-        // Clear canvas
+        if (!this.ctx || !this.brain || !this.width || !this.height) return;
+
         this.ctx.fillStyle = this.colors.background;
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-        
-        // Calculate layout
+        this.ctx.fillRect(0, 0, this.width, this.height);
+
         const layers = [this.inputs.length, ...this.brain.layerSizes.slice(1)];
         const totalLayers = layers.length;
         const maxNeuronsInLayer = Math.max(...layers);
-        
-        // Calculate dimensions
-        const padding = 40;
-        const availableWidth = this.canvas.width - padding * 2;
-        const availableHeight = this.canvas.height - padding * 2;
-        
-        const layerSpacing = Math.min(this.layerSpacing, availableWidth / (totalLayers - 1));
-        const neuronSpacing = Math.min(this.neuronSpacing, availableHeight / (maxNeuronsInLayer - 1));
-        
-        // Calculate neuron positions
-        const neuronPositions = [];
-        layers.forEach((neuronCount, layerIndex) => {
-            const layerPositions = [];
-            const layerX = padding + layerIndex * layerSpacing;
-            const layerHeight = (neuronCount - 1) * neuronSpacing;
-            const startY = (this.canvas.height - layerHeight) / 2;
-            
+
+        const leftMargin = 78;
+        const rightMargin = 92;
+        const topMargin = 34;
+        const bottomMargin = 30;
+
+        const availableWidth = Math.max(80, this.width - leftMargin - rightMargin);
+        const availableHeight = Math.max(60, this.height - topMargin - bottomMargin);
+
+        const layerSpacing = totalLayers > 1 ? availableWidth / (totalLayers - 1) : 0;
+        const minGapRatio = availableHeight / Math.max(1, maxNeuronsInLayer - 1);
+        const neuronRadius = Math.max(3.5, Math.min(10, minGapRatio * 0.36));
+
+        const neuronPositions = layers.map((neuronCount, layerIndex) => {
+            const layerX = leftMargin + layerIndex * layerSpacing;
+            const maxStep = neuronCount > 1 ? availableHeight / (neuronCount - 1) : 0;
+            const step = Math.min(maxStep, Math.max(neuronRadius * 2.5, 22));
+            const totalLayerHeight = step * Math.max(0, neuronCount - 1);
+            const startY = topMargin + (availableHeight - totalLayerHeight) / 2;
+
+            const positions = [];
             for (let i = 0; i < neuronCount; i++) {
-                layerPositions.push({
+                positions.push({
                     x: layerX,
-                    y: startY + i * neuronSpacing
+                    y: neuronCount === 1 ? topMargin + availableHeight / 2 : startY + i * step
                 });
             }
-            neuronPositions.push(layerPositions);
+            return positions;
         });
-        
-        // Draw connections (weights)
+
         if (this.showWeights) {
             this.drawConnections(neuronPositions);
         }
-        
-        // Draw neurons
-        this.drawNeurons(neuronPositions, layers);
-        
-        // Draw labels
-        this.drawLabels(neuronPositions, layers);
-        
-        // Draw legend
+        this.drawNeurons(neuronPositions, neuronRadius);
+        this.drawLabels(neuronPositions, layers, neuronRadius);
         this.drawLegend();
     }
-    
+
     drawConnections(neuronPositions) {
-        if (!this.brain) return;
-        
         this.brain.layers.forEach((layer, layerIndex) => {
             const fromLayer = neuronPositions[layerIndex];
             const toLayer = neuronPositions[layerIndex + 1];
-            
+
             layer.weights.forEach((weights, toNeuron) => {
+                const to = toLayer[toNeuron];
+                const toActivation = this.activations[layerIndex + 1]?.[toNeuron] || 0;
+
                 weights.forEach((weight, fromNeuron) => {
                     const from = fromLayer[fromNeuron];
-                    const to = toLayer[toNeuron];
-                    
-                    // Calculate activation-based opacity
                     const fromActivation = this.activations[layerIndex]?.[fromNeuron] || 0;
-                    const toActivation = this.activations[layerIndex + 1]?.[toNeuron] || 0;
-                    const activationStrength = Math.abs(fromActivation * toActivation);
-                    
-                    // Normalize weight for visualization (-2 to 2 typical range)
-                    const normalizedWeight = Math.max(-1, Math.min(1, weight / 2));
-                    const weightStrength = Math.abs(normalizedWeight);
-                    
-                    // Color based on weight sign and activation
-                    const isPositive = weight > 0;
-                    const baseColor = isPositive ? this.colors.positive : this.colors.negative;
-                    
-                    // Combine weight strength and activation
-                    const opacity = Math.max(0.05, Math.min(0.4, weightStrength * 0.3 + activationStrength * 0.3));
-                    const lineWidth = 0.5 + weightStrength * 1.5;
-                    
+                    const strength = Math.min(1, Math.abs(weight) / 2);
+                    const signal = Math.abs(fromActivation * toActivation);
+                    const color = weight >= 0 ? this.colors.positive : this.colors.negative;
+                    const alpha = Math.max(0.04, Math.min(0.45, strength * 0.25 + signal * 0.35));
+
                     this.ctx.beginPath();
                     this.ctx.moveTo(from.x, from.y);
                     this.ctx.lineTo(to.x, to.y);
-                    this.ctx.strokeStyle = this.hexToRGBA(baseColor, opacity);
-                    this.ctx.lineWidth = lineWidth;
+                    this.ctx.strokeStyle = this.hexToRGBA(color, alpha);
+                    this.ctx.lineWidth = 0.5 + strength * 1.1;
                     this.ctx.stroke();
                 });
             });
         });
     }
-    
-    drawNeurons(neuronPositions, layers) {
+
+    drawNeurons(neuronPositions, radius) {
+        const showInnerValue = radius >= 8.5;
+
         neuronPositions.forEach((layerPositions, layerIndex) => {
             layerPositions.forEach((pos, neuronIndex) => {
-                // Get activation value
                 const activation = this.activations[layerIndex]?.[neuronIndex] || 0;
-                const activationAbs = Math.abs(activation);
-                
-                // Neuron circle
+                const absVal = Math.abs(activation);
+                const color = activation >= 0 ? this.colors.positive : this.colors.negative;
+
                 this.ctx.beginPath();
-                this.ctx.arc(pos.x, pos.y, this.neuronRadius, 0, Math.PI * 2);
-                
-                // Fill based on activation
-                if (activationAbs > 0.01) {
-                    const intensity = Math.min(1, activationAbs);
-                    const color = activation > 0 ? this.colors.positive : this.colors.negative;
-                    this.ctx.fillStyle = this.hexToRGBA(color, 0.3 + intensity * 0.5);
+                this.ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+
+                if (absVal > 0.02) {
+                    this.ctx.fillStyle = this.hexToRGBA(color, 0.22 + Math.min(1, absVal) * 0.58);
                 } else {
                     this.ctx.fillStyle = this.colors.neuronInactive;
                 }
                 this.ctx.fill();
-                
-                // Border
-                this.ctx.strokeStyle = activationAbs > 0.1 ? 
-                    this.hexToRGBA(activation > 0 ? this.colors.positive : this.colors.negative, 0.8) : 
-                    this.colors.neutral;
-                this.ctx.lineWidth = activationAbs > 0.5 ? 2 : 1;
+
+                this.ctx.strokeStyle = absVal > 0.1
+                    ? this.hexToRGBA(color, 0.9)
+                    : this.colors.neutral;
+                this.ctx.lineWidth = absVal > 0.5 ? 1.5 : 1;
                 this.ctx.stroke();
-                
-                // Activation value text
-                if (activationAbs > 0.05) {
+
+                if (showInnerValue && absVal > 0.05) {
                     this.ctx.fillStyle = this.colors.text;
-                    this.ctx.font = '10px monospace';
+                    this.ctx.font = '8px ui-monospace, SFMono-Regular, Consolas, monospace';
                     this.ctx.textAlign = 'center';
                     this.ctx.textBaseline = 'middle';
-                    this.ctx.fillText(activation.toFixed(2), pos.x, pos.y);
+                    this.ctx.fillText(activation.toFixed(1), pos.x, pos.y + 0.5);
                 }
             });
         });
     }
-    
-    drawLabels(neuronPositions, layers) {
-        this.ctx.font = 'bold 11px Arial';
+
+    drawLabels(neuronPositions, layers, radius) {
+        const mono = '10px ui-monospace, SFMono-Regular, Consolas, monospace';
+        const sans = '600 10px "Segoe UI", system-ui, -apple-system, sans-serif';
+
         this.ctx.textBaseline = 'middle';
-        
-        // Input labels
+
+        // Input labels + values aligned neatly to the left
         neuronPositions[0].forEach((pos, i) => {
-            this.ctx.fillStyle = this.colors.inputLabel;
-            this.ctx.textAlign = 'right';
             const label = this.inputLabels[i] || `I${i}`;
-            this.ctx.fillText(label, pos.x - this.neuronRadius - 5, pos.y);
-            
-            // Input value
-            const value = this.inputs[i] || 0;
-            this.ctx.fillStyle = this.colors.text;
-            this.ctx.font = '9px monospace';
-            this.ctx.fillText(value.toFixed(2), pos.x - this.neuronRadius - 5, pos.y + 12);
-            this.ctx.font = 'bold 11px Arial';
+            const val = this.inputs[i] ?? 0;
+
+            this.ctx.font = mono;
+            this.ctx.fillStyle = this.colors.textMuted;
+            this.ctx.textAlign = 'right';
+            this.ctx.fillText(val.toFixed(2), pos.x - radius - 8, pos.y);
+
+            this.ctx.font = sans;
+            this.ctx.fillStyle = this.colors.inputLabel;
+            this.ctx.fillText(label, pos.x - radius - 36, pos.y);
         });
-        
-        // Output labels
+
+        // Output labels + values aligned neatly to the right
         const outputLayer = neuronPositions[neuronPositions.length - 1];
+        const outputActivations = this.activations[this.activations.length - 1] || [];
         outputLayer.forEach((pos, i) => {
+            const label = this.outputLabels[i] || `O${i}`;
+            const val = this.outputs[i] ?? outputActivations[i] ?? 0;
+
+            this.ctx.font = sans;
             this.ctx.fillStyle = this.colors.outputLabel;
             this.ctx.textAlign = 'left';
-            const label = this.outputLabels[i] || `O${i}`;
-            this.ctx.fillText(label, pos.x + this.neuronRadius + 5, pos.y);
-            
-            // Output value
-            const value = this.outputs[i] || 0;
+            this.ctx.fillText(label, pos.x + radius + 8, pos.y - 6);
+
+            this.ctx.font = mono;
             this.ctx.fillStyle = this.colors.text;
-            this.ctx.font = '9px monospace';
-            this.ctx.fillText(value.toFixed(2), pos.x + this.neuronRadius + 5, pos.y + 12);
-            this.ctx.font = 'bold 11px Arial';
+            this.ctx.fillText((val >= 0 ? '+' : '') + val.toFixed(2), pos.x + radius + 8, pos.y + 7);
         });
-        
-        // Layer labels
-        this.ctx.fillStyle = this.colors.text;
+
+        // Layer headings across the top
         this.ctx.textAlign = 'center';
-        this.ctx.font = '10px Arial';
+        this.ctx.textBaseline = 'middle';
         neuronPositions.forEach((layerPos, i) => {
-            if (layerPos.length > 0) {
-                let layerLabel;
-                if (i === 0) layerLabel = 'Input';
-                else if (i === neuronPositions.length - 1) layerLabel = 'Output';
-                else layerLabel = `Hidden ${i}`;
-                
-                this.ctx.fillText(layerLabel, layerPos[0].x, 15);
-                this.ctx.fillText(`(${layers[i]})`, layerPos[0].x, 27);
-            }
+            if (!layerPos.length) return;
+            const title = i === 0
+                ? `Input (${layers[i]})`
+                : i === neuronPositions.length - 1
+                    ? `Output (${layers[i]})`
+                    : `Hidden ${i} (${layers[i]})`;
+
+            this.ctx.font = '600 10px "Segoe UI", system-ui, -apple-system, sans-serif';
+            this.ctx.fillStyle = this.colors.textMuted;
+            this.ctx.fillText(title, layerPos[0].x, 14);
         });
     }
-    
+
     drawLegend() {
-        const x = this.canvas.width - 150;
-        const y = this.canvas.height - 80;
-        
-        this.ctx.font = '11px Arial';
+        const y = this.height - 13;
+        const items = [
+            { color: this.colors.positive, label: 'Positive weight / activation', type: 'line' },
+            { color: this.colors.negative, label: 'Negative weight / activation', type: 'line' }
+        ];
+
+        this.ctx.font = '10px "Segoe UI", system-ui, -apple-system, sans-serif';
+        this.ctx.textBaseline = 'middle';
         this.ctx.textAlign = 'left';
-        
-        // Positive
-        this.ctx.fillStyle = this.colors.positive;
-        this.ctx.fillRect(x, y, 15, 3);
-        this.ctx.fillStyle = this.colors.text;
-        this.ctx.fillText('Positive weight', x + 20, y + 2);
-        
-        // Negative
-        this.ctx.fillStyle = this.colors.negative;
-        this.ctx.fillRect(x, y + 15, 15, 3);
-        this.ctx.fillStyle = this.colors.text;
-        this.ctx.fillText('Negative weight', x + 20, y + 17);
-        
-        // Active neuron
-        this.ctx.beginPath();
-        this.ctx.arc(x + 7, y + 35, 6, 0, Math.PI * 2);
-        this.ctx.fillStyle = this.hexToRGBA(this.colors.positive, 0.7);
-        this.ctx.fill();
-        this.ctx.strokeStyle = this.colors.positive;
-        this.ctx.stroke();
-        this.ctx.fillStyle = this.colors.text;
-        this.ctx.fillText('Active neuron', x + 20, y + 35);
-        
-        // Generation info
-        this.ctx.font = 'bold 10px monospace';
-        this.ctx.fillStyle = this.colors.text;
-        this.ctx.fillText(`Frame: ${this.animationFrame}`, x, y + 55);
+
+        const totalWidth = 310;
+        let x = Math.max(12, (this.width - totalWidth) / 2);
+
+        items.forEach(item => {
+            this.ctx.fillStyle = item.color;
+            this.ctx.fillRect(x, y - 1.5, 14, 3);
+            this.ctx.fillStyle = this.colors.textMuted;
+            this.ctx.fillText(item.label, x + 20, y);
+            x += 162;
+        });
     }
-    
+
     hexToRGBA(hex, alpha) {
         const r = parseInt(hex.slice(1, 3), 16);
         const g = parseInt(hex.slice(3, 5), 16);

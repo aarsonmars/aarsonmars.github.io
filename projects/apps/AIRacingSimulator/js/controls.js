@@ -98,6 +98,29 @@ class Controls {
         });
     }
     
+    bindTouchButton(element, action) {
+        if (!element || !['forward', 'backward', 'left', 'right'].includes(action)) {
+            return;
+        }
+        const setState = (active, event) => {
+            if (event) {
+                event.preventDefault();
+            }
+            this[action] = active;
+            element.classList.toggle('is-pressed', active);
+        };
+        element.addEventListener('pointerdown', (e) => {
+            if (typeof element.setPointerCapture === 'function') {
+                try { element.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            setState(true, e);
+        });
+        element.addEventListener('pointerup', (e) => setState(false, e));
+        element.addEventListener('pointercancel', (e) => setState(false, e));
+        element.addEventListener('lostpointercapture', () => setState(false));
+        element.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
     reset() {
         this.forward = false;
         this.backward = false;

@@ -1,160 +1,132 @@
 window.AIRacingConfig = Object.freeze({
     simulation: {
-        fastForwardSteps: 3,  // Default simulation steps per update (lower = more natural)
-        renderInterval: 2     // Only render every 2nd generation for visual feedback
+        fastForwardSteps: 3,  // Default simulation steps per training tick
+        renderInterval: 1     // Render every generation by default
     },
-    defaultTrack: 'oval', // Default track to load on startup
+    defaultTrack: 'oval',
     tracks: {
-        // Track 1: Simple Oval - Perfect for beginners
+        // Track 1: Wide Super-Oval (very forgiving, smooth corners)
         oval: {
             name: "Oval Circuit",
             difficulty: "Beginner",
-            laneWidthFactor: 0.025,
-            minLaneWidth: 24,
-            marginFactor: 0.08,
+            laneWidthFactor: 0.064,
+            minLaneWidth: 30,
+            marginFactor: 0.14,
             subdivisions: 20,
             basePath: [
-                { x: 0.10, y: 0.10 },
-                { x: 0.80, y: 0.10 },
-                { x: 0.90, y: 0.90 },
-                { x: 0.20, y: 0.70 }
+                { x: 0.24, y: 0.08 }, { x: 0.50, y: 0.06 }, { x: 0.76, y: 0.08 },
+                { x: 0.96, y: 0.30 }, { x: 0.96, y: 0.70 },
+                { x: 0.76, y: 0.92 }, { x: 0.50, y: 0.94 }, { x: 0.24, y: 0.92 },
+                { x: 0.04, y: 0.70 }, { x: 0.04, y: 0.30 }
             ]
         },
-        
-        // Track 2: Simple Track with One Turn
+
+        // Track 2: Flowing Kidney Circuit (introduces left + right steering)
         beginner: {
             name: "Beginner Track",
             difficulty: "Easy",
-            laneWidthFactor: 0.023,
-            minLaneWidth: 22,
-            marginFactor: 0.06,
-            subdivisions: 22,
+            laneWidthFactor: 0.056,
+            minLaneWidth: 26,
+            marginFactor: 0.13,
+            subdivisions: 20,
             basePath: [
-                { x: 0.15, y: 0.10 },
-                { x: 0.50, y: 0.50 },
-                { x: 0.80, y: 0.20 },
-                { x: 0.90, y: 0.70 },
-                { x: 0.50, y: 0.85 },
-                { x: 0.15, y: 0.85 }
+                { x: 0.18, y: 0.10 }, { x: 0.50, y: 0.06 }, { x: 0.82, y: 0.10 },
+                { x: 0.96, y: 0.36 }, { x: 0.90, y: 0.76 }, { x: 0.68, y: 0.90 },
+                { x: 0.50, y: 0.68 }, { x: 0.32, y: 0.90 }, { x: 0.10, y: 0.76 },
+                { x: 0.04, y: 0.36 }
             ]
         },
-        
-        // Track 3: Medium Complexity
+
+        // Track 3: Club Circuit (sweeping chicane + wide corners)
         intermediate: {
             name: "Intermediate Circuit",
             difficulty: "Medium",
-            laneWidthFactor: 0.022,
-            minLaneWidth: 21,
-            marginFactor: 0.05,
-            subdivisions: 24,
+            laneWidthFactor: 0.052,
+            minLaneWidth: 24,
+            marginFactor: 0.12,
+            subdivisions: 22,
             basePath: [
-                { x: 0.10, y: 0.10 },
-                { x: 0.90, y: 0.10 },
-                { x: 0.95, y: 0.85 },
-                { x: 0.83, y: 0.90 },
-                { x: 0.80, y: 0.60 },
-                { x: 0.70, y: 0.50 },
-                { x: 0.60, y: 0.80 },
-                { x: 0.40, y: 0.65 },
-                { x: 0.15, y: 0.90 }
+                { x: 0.18, y: 0.08 }, { x: 0.52, y: 0.06 }, { x: 0.84, y: 0.10 },
+                { x: 0.96, y: 0.36 }, { x: 0.92, y: 0.74 }, { x: 0.74, y: 0.92 },
+                { x: 0.58, y: 0.62 }, { x: 0.44, y: 0.44 }, { x: 0.28, y: 0.70 },
+                { x: 0.18, y: 0.92 }, { x: 0.04, y: 0.70 }, { x: 0.04, y: 0.32 }
             ]
         },
-        
-        // Track 4: Complex Track
+
+        // Track 4: Grand Prix Circuit (faster straight + sharper infield apex)
         advanced: {
             name: "Advanced Circuit",
             difficulty: "Hard",
-            laneWidthFactor: 0.020,
-            minLaneWidth: 20,
-            marginFactor: 0.05,
-            subdivisions: 24,
+            laneWidthFactor: 0.048,
+            minLaneWidth: 22,
+            marginFactor: 0.12,
+            subdivisions: 22,
             basePath: [
-                { x: 0.05, y: 0.050 },
-                { x: 0.95, y: 0.05 },
-                { x: 0.97, y: 0.95 },
-                { x: 0.80, y: 0.95 },
-                { x: 0.85, y: 0.4 },
-                { x: 0.75, y: 0.35 },
-                { x: 0.60, y: 0.5 },
-                { x: 0.5, y: 0.85 },
-                { x: 0.35, y: 0.60 },
-                { x: 0.20, y: 0.95 },
-                { x: 0.1, y: 0.85 }
+                { x: 0.14, y: 0.08 }, { x: 0.48, y: 0.06 }, { x: 0.82, y: 0.08 },
+                { x: 0.96, y: 0.30 }, { x: 0.92, y: 0.68 }, { x: 0.76, y: 0.90 },
+                { x: 0.60, y: 0.70 }, { x: 0.52, y: 0.42 }, { x: 0.38, y: 0.62 },
+                { x: 0.28, y: 0.90 }, { x: 0.10, y: 0.86 }, { x: 0.04, y: 0.54 },
+                { x: 0.06, y: 0.24 }
             ]
         },
-        
-        // Track 5: Expert - Current Complex Track
+
+        // Track 5: Technical Circuit (narrowest road + double-S chicane)
         expert: {
             name: "Expert Circuit",
             difficulty: "Expert",
-            laneWidthFactor: 0.020,
+            laneWidthFactor: 0.044,
             minLaneWidth: 20,
-            marginFactor: 0.05,
+            marginFactor: 0.11,
             subdivisions: 24,
             basePath: [
-                { x: 0.05, y: 0.05 },
-                { x: 0.95, y: 0.05 },
-                { x: 0.95, y: 0.85 },
-                { x: 0.85, y: 0.95 },
-                { x: 0.75, y: 0.95 },
-                { x: 0.70, y: 0.80 },
-                { x: 0.85, y: 0.35 },
-                { x: 0.65, y: 0.15 },
-                { x: 0.65, y: 0.85 },
-                { x: 0.55, y: 0.85 },
-                { x: 0.55, y: 0.35 },
-                { x: 0.45, y: 0.35 },
-                { x: 0.45, y: 0.95 },
-                { x: 0.35, y: 0.95 },
-                { x: 0.35, y: 0.25 },
-                { x: 0.25, y: 0.25 },
-                { x: 0.25, y: 0.85 },
-                { x: 0.10, y: 0.85 },
-                { x: 0.15, y: 0.5 }
+                { x: 0.14, y: 0.10 }, { x: 0.36, y: 0.05 }, { x: 0.54, y: 0.24 },
+                { x: 0.72, y: 0.05 }, { x: 0.92, y: 0.14 }, { x: 0.96, y: 0.48 },
+                { x: 0.84, y: 0.86 }, { x: 0.66, y: 0.92 }, { x: 0.56, y: 0.62 },
+                { x: 0.44, y: 0.44 }, { x: 0.32, y: 0.68 }, { x: 0.24, y: 0.92 },
+                { x: 0.08, y: 0.84 }, { x: 0.04, y: 0.46 }
             ]
         }
     },
     track: {
-        currentTrack: 'oval', // Default track
-        laneWidthFactor: 0.020,
-        minLaneWidth: 20,
-        marginFactor: 0.05,
-        subdivisions: 24,
-        runOffExtra: 12,
-        curbExtra: 4,
-        basePath: [] // Will be populated from selected track
+        currentTrack: 'oval',
+        laneWidthFactor: 0.052,
+        minLaneWidth: 24,
+        marginFactor: 0.12,
+        subdivisions: 22,
+        runOffExtra: 14,
+        curbExtra: 5,
+        basePath: []
     },
     car: {
-        length: 32,
-        width: 16,
-        maxSpeed: 4.0,        // Reduced from 6.2 for more natural speed
-        acceleration: 0.15,   // Reduced from 0.22 for smoother acceleration
-        friction: 0.96,       // Increased from 0.93 for less slippery feel
-        turnSpeed: 0.055,     // Reduced from 0.078 for more realistic turning
+        length: 30,
+        width: 15,
+        maxSpeed: 4.0,
+        acceleration: 0.16,
+        friction: 0.96,
+        turnSpeed: 0.075,
         speedToKmhFactor: 19
     },
     sensors: {
-        rayCount: 7,           // Need enough sensors for the AI to "see" properly
-        rayLength: 180,        // Reasonable sensing distance
+        rayCount: 7,
+        rayLength: 185,
         raySpread: Math.PI * 0.9,
-        step: 8                // Balance between speed and accuracy
+        step: 8
     },
     training: {
-        populationSize: 20,        // Good balance - enough diversity
-        hiddenLayers: [16, 12],    // Network needs to be complex enough to learn
-        mutationRate: 0.5,        // Lower mutation rate for better learning
-        mutationAmount: 0.3,       // Slightly higher mutation amount
-        frameLimit: 2800,          // Give cars more time to learn
-        idleFrameLimit: 90,        // Be patient with idle cars
-        minProgress: 0.18,         // Reasonable progress threshold
-        simulationSteps: 1,        // Match the batch size for consistency
-        renderInterval: 1,         // Render every 5th generation for natural pacing
-        autoStopEnabled: true,     // Automatically stop when model masters the track
-        autoStopLaps: 2,           // Number of consecutive laps required to auto-stop
-        autoStopCars: 5            // Number of cars that must complete laps to auto-stop
+        populationSize: 30,
+        hiddenLayers: [16, 12],
+        mutationRate: 0.12,        // Recommended range: 0.05 - 0.20
+        mutationAmount: 0.30,      // Max uniform perturbation per mutated weight/bias
+        frameLimit: 2400,
+        idleFrameLimit: 90,
+        minProgress: 0.18,
+        simulationSteps: 1,
+        renderInterval: 1,
+        autoStopEnabled: true,
+        autoStopLaps: 2,
+        autoStopCars: 5
     },
-    
-    // Helper function to get track configuration
+
     getTrackConfig: function(trackName) {
         const trackData = this.tracks[trackName] || this.tracks.oval;
         return {
@@ -166,8 +138,7 @@ window.AIRacingConfig = Object.freeze({
             basePath: trackData.basePath
         };
     },
-    
-    // Get list of available tracks
+
     getTrackList: function() {
         return Object.keys(this.tracks).map(key => ({
             id: key,
