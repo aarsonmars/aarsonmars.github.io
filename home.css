@@ -603,6 +603,22 @@ h2 i {
     margin-bottom: 1.5rem;
 }
 
+.project-thumb {
+    width: calc(100% + 4rem);
+    height: 170px;
+    margin: -2rem -2rem 1.5rem;
+    object-fit: cover;
+    border-radius: 15px 15px 0 0;
+    display: block;
+}
+
+.project-thumb.contain {
+    object-fit: contain;
+    background: #102a3a;
+    padding: 1.5rem 0;
+    box-sizing: border-box;
+}
+
 .project-card h3 {
     font-size: 1.5rem;
     margin-bottom: 1rem;
