@@ -19,6 +19,14 @@ nav.addEventListener('click', (e) => {
     }
 });
 
+document.addEventListener('click', (e) => {
+    if (nav.classList.contains('nav-active') && !nav.contains(e.target) && !burger.contains(e.target)) {
+        nav.classList.remove('nav-active');
+        burger.classList.remove('toggle');
+        burger.setAttribute('aria-expanded', 'false');
+    }
+});
+
 // Scroll effects (shrink navbar + back-to-top visibility + progress bar)
 window.addEventListener('scroll', () => {
     const navbar = document.querySelector('.navbar');

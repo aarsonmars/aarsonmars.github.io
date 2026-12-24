@@ -1095,6 +1095,8 @@ footer a {
 
     .burger {
         display: block;
+        position: relative;
+        z-index: 1002;
     }
 
     .hero-title {
