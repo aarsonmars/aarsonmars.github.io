@@ -1,61 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Main Pages -->
   <url>
-    <loc>https://aarsonmars.github.io/</loc>
+    <loc>https://sagarbhandari.name.np/</loc>
     <priority>1.0</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://aarsonmars.github.io/projects/</loc>
+    <loc>https://sagarbhandari.name.np/projects/</loc>
     <priority>0.9</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://aarsonmars.github.io/about/contact.html</loc>
+    <loc>https://sagarbhandari.name.np/about/contact.html</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
-  
-  <!-- Individual Projects -->
   <url>
-    <loc>https://aarsonmars.github.io/PianoTiles/</loc>
-    <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
+    <loc>https://sagarbhandari.name.np/projects/apps/InteractivePlot/index.html</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://aarsonmars.github.io/Wordle/</loc>
-    <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
+    <loc>https://sagarbhandari.name.np/projects/apps/overpass-explorer/index.html</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://aarsonmars.github.io/Mathle/</loc>
+    <loc>https://sagarbhandari.name.np/projects/apps/AIRacingSimulator/index.html</loc>
     <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
-  </url>
-  <url>
-    <loc>https://aarsonmars.github.io/PrimeHangman/</loc>
-    <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
-  </url>
-  <url>
-    <loc>https://aarsonmars.github.io/FlappyBird/</loc>
-    <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
-  </url>
-  <url>
-    <loc>https://aarsonmars.github.io/Puzzle/</loc>
-    <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
-  </url>
-  <url>
-    <loc>https://aarsonmars.github.io/NewtonsCradle/</loc>
-    <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
-  </url>
-  <url>
-    <loc>https://aarsonmars.github.io/overpass-explorer/</loc>
-    <priority>0.7</priority>
-    <changefreq>yearly</changefreq>
+    <changefreq>monthly</changefreq>
   </url>
 </urlset>
