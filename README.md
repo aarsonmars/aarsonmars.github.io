@@ -1,5 +1,7 @@
 # Sagar Bhandari — Personal Website
 
+![Website Screenshot](./img/website-screenshot.png)
+
 Source code for [sagarbhandari.name.np](https://sagarbhandari.name.np), the personal website of Sagar Bhandari, a transportation Engineer-in-Training (EIT) based in Halifax, Nova Scotia, with a MASc in Civil Engineering from Dalhousie University. The site showcases transportation engineering, GIS, data analytics, and machine learning projects.
 
 Built with plain HTML, CSS, and JavaScript — no build step. Deployed on Netlify from this repository.
