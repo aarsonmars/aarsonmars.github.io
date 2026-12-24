@@ -1150,3 +1150,52 @@ footer a {
 .burger.toggle .line3 {
     transform: rotate(45deg) translate(-5px, -6px);
 }
+
+/* Phone layout fixes */
+@media (max-width: 768px) {
+    html, body {
+        overflow-x: hidden;
+    }
+
+    .container {
+        padding: 0 1.25rem;
+    }
+
+    .hero-content {
+        gap: 2rem;
+    }
+
+    .profile-image {
+        width: min(240px, 70vw);
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    .hero-title {
+        font-size: 2.25rem;
+    }
+
+    .hero-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero-buttons .btn {
+        flex: 1 1 140px;
+        text-align: center;
+        justify-content: center;
+        white-space: nowrap;
+        padding: 12px 16px;
+    }
+
+    .featured-projects-section,
+    .research-section,
+    .expertise-section,
+    .education-section {
+        padding: 56px 0;
+    }
+
+    .project-thumb {
+        height: 150px;
+    }
+}
