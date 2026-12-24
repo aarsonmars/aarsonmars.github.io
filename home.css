@@ -142,6 +142,8 @@ a:focus, button:focus, input:focus, textarea:focus {
 
 html {
     scroll-behavior: smooth;
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 6rem;
 }
 
 body {
@@ -488,6 +490,10 @@ h2 {
     color: var(--text-color);
     position: relative;
     padding-bottom: 1rem;
+}
+
+section[id] h2 {
+    scroll-snap-align: start;
 }
 
 h2::after {
@@ -1004,6 +1010,7 @@ footer a {
     animation: bounce 2s infinite;
     cursor: pointer;
     z-index: 10;
+    transition: opacity 0.2s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

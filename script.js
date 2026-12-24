@@ -254,8 +254,13 @@ AOS.init({
 (function initParallax() {
     const hero = document.querySelector('.hero-section');
     if (!hero) return;
+    const scrollDown = hero.querySelector('.scroll-down');
     window.addEventListener('scroll', () => {
         const scrollY = window.scrollY;
+        if (scrollDown) {
+            const fadeDistance = window.innerHeight * 0.2;
+            scrollDown.style.opacity = String(Math.max(0, 1 - scrollY / fadeDistance));
+        }
         if (scrollY < window.innerHeight) {
             hero.style.transform = `translateY(${scrollY * 0.3}px)`;
             hero.style.opacity = 1 - scrollY / (window.innerHeight * 1.2);
