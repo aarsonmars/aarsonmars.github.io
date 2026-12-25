@@ -9,6 +9,7 @@ Built with plain HTML, CSS, and JavaScript — no build step. Deployed on Netlif
 ## Featured Projects
 
 - **[Halifax Intersection Operations Explorer](https://aarsonmars.github.io/halifax-intersection-explorer/)** — Halifax junctions animated car by car from real HRM turning-movement counts, with movement tables, peak-hour volumes, and PHF. Lives in its own repository: [halifax-intersection-explorer](https://github.com/aarsonmars/halifax-intersection-explorer).
+- **[Halifax Transit Explorer](https://sagarbhandari.name.np/halifax-transit-explorer/)** — Halifax Transit frequency, access, ridership, population density, and proposed BRT routes from GTFS, passenger counts, census, and HRM open data. Lives in its own repository: [halifax-transit-explorer](https://github.com/aarsonmars/halifax-transit-explorer).
 - **[Halifax Collision Data Explorer](https://sagarbhandari.name.np/projects/apps/InteractivePlot/index.html)** — Interactive maps, heatmaps, and trend views for exploring Halifax collision patterns by season, time, and road-user safety.
 - **[Overpass Explorer](https://sagarbhandari.name.np/projects/apps/overpass-explorer/index.html)** — Explore and map OpenStreetMap features using category presets or custom Overpass API queries, with export in common formats.
 - **[AI Racing Simulator](https://sagarbhandari.name.np/projects/apps/AIRacingSimulator/index.html)** — Neural-network agents learn to drive around a track autonomously through repeated training.
