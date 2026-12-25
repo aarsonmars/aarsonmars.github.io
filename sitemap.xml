@@ -16,7 +16,7 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://sagarbhandari.name.np/projects/apps/InteractivePlot/index.html</loc>
+    <loc>https://sagarbhandari.name.np/projects/apps/interactiveplot/</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -32,6 +32,11 @@
   </url>
   <url>
     <loc>https://sagarbhandari.name.np/halifax-transit-explorer/</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://sagarbhandari.name.np/halifax-intersection-explorer/</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
