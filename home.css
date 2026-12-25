@@ -1209,3 +1209,11 @@ footer a {
         height: 150px;
     }
 }
+
+/* Compact Projects section so View All Projects fits in view */
+.featured-projects-section { padding: 48px 0 56px; }
+.featured-projects-section h2 { margin-bottom: 2rem; }
+.featured-projects-link { margin-top: 1.5rem; }
+@media (min-width: 769px) {
+    .featured-projects-section .project-thumb { height: 150px; }
+}
