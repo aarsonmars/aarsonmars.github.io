@@ -1,3 +1,6 @@
 /halifax-intersection-explorer/*  https://aarsonmars.github.io/halifax-intersection-explorer/:splat  200
 /halifax-transit-explorer/*  https://aarsonmars.github.io/halifax-transit-explorer/:splat  200
 /halifax-emergency-access-explorer/*  https://aarsonmars.github.io/halifax-emergency-access-explorer/:splat  200
+/halifax-collision-explorer/*  https://aarsonmars.github.io/halifax-collision-explorer/:splat  200
+/projects/apps/interactiveplot/*  /halifax-collision-explorer/  301
+/projects/apps/InteractivePlot/*  /halifax-collision-explorer/  301
