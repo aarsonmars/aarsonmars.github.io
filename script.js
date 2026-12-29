@@ -60,36 +60,130 @@ const setActive = (id) => {
     navMap[id].setAttribute('aria-current', 'page');
 };
 
-// Use rootMargin to trigger a bit before actual midpoint, threshold 0.5 for reliability
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            setActive(entry.target.id);
-        }
-    });
-}, { threshold: 0.5 });
+function highlightSection() {
+    const marker = window.innerHeight * 0.35;
+    const current = Array.from(sections).reverse().find(section =>
+        section.getBoundingClientRect().top <= marker
+    );
+    if (current && !navMap[current.id]?.classList.contains('active')) {
+        setActive(current.id);
+    }
+}
+window.addEventListener('scroll', highlightSection, { passive: true });
+window.addEventListener('resize', highlightSection);
+highlightSection();
 
-sections.forEach(section => observer.observe(section));
-
-// If page loaded with hash scroll to it smoothly and mark active
-window.addEventListener('load', () => {
-    const { hash } = window.location;
-    if (hash && navMap[hash.substring(1)]) {
-        setTimeout(() => {
-            document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' });
-            setActive(hash.substring(1));
-        }, 50);
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('nav-active')) {
+        burger.click();
+        burger.focus();
     }
 });
+// Each heading is a station. The bus travels in document coordinates,
+// while the fixed SVG shows only the part of the route currently in view.
+(function initTransitMap() {
+    const map = document.querySelector('.scroll-network');
+    const headings = [...document.querySelectorAll('main section h2')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const svg = (parent, tag, attrs) => {
+        const node = document.createElementNS(map.namespaceURI, tag);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        parent.append(node);
+        return node;
+    };
+    const route = svg(map, 'g', {});
+    const defs = svg(map, 'defs', {});
+    const fade = svg(defs, 'linearGradient', { id: 'road-fade', x2: '0%', y2: '100%' });
+    svg(fade, 'stop', { offset: '0%', 'stop-color': 'white' });
+    svg(fade, 'stop', { offset: '100%', 'stop-color': 'white', 'stop-opacity': 0 });
+    const mask = svg(defs, 'mask', { id: 'road-reveal', maskUnits: 'userSpaceOnUse' });
+    const reveal = svg(mask, 'rect', { width: '100%', fill: 'white' });
+    const tip = svg(mask, 'rect', { width: '100%', fill: 'url(#road-fade)' });
+    const road = svg(route, 'g', { mask: 'url(#road-reveal)' });
+    const track = svg(road, 'path', { class: 'track' });
+    const markings = svg(road, 'path', { class: 'markings' });
+    const stops = headings.map(heading => ({
+        heading,
+        marker: svg(road, 'circle', { class: 'station', r: 5 })
+    }));
+    const bus = svg(route, 'g', { class: 'vehicle' });
+    svg(bus, 'rect', { x: -6, y: -12, width: 12, height: 24, rx: 3 });
+    svg(bus, 'path', { d: 'M-4 -8H4 M-4 6H4' });
+    svg(bus, 'path', { class: 'lights', d: 'M-4 9h2 M2 9h2' });
 
-// AOS Initialization
-AOS.init({
-    duration: 800,
-    once: true,
-    offset: 50,
-});
+    let start, bend;
+    function measure() {
+        const width = map.clientWidth;
+        const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 96;
+        const limit = document.documentElement.scrollHeight - innerHeight;
+        const margin = Math.max(width <= 768 ? 11 : 20, (width - 1136) / 2);
+        bend = Math.min(54, Math.max(1.5, margin * .48 - 7));
+        start = { x: margin * .5 + 4, y: inset + 35, depart: 0 };
+        let previous = start;
+        let d = 'M' + start.x + ' ' + start.y;
+        stops.forEach((stop, index) => {
+            const bounds = stop.heading.getBoundingClientRect();
+            const section = stop.heading.closest('section').getBoundingClientRect();
+            stop.x = start.x + (index % 2 ? -bend : bend);
+            stop.y = scrollY + bounds.top + (bounds.height - parseFloat(getComputedStyle(stop.heading).paddingBottom)) / 2;
+            // Cover both the navigation anchor and the heading reaching the navbar.
+            stop.arrive = Math.min(limit, scrollY + section.top - inset);
+            stop.depart = Math.min(limit, scrollY + bounds.top - inset + 12);
+            stop.marker.setAttribute('cx', stop.x);
+            stop.marker.setAttribute('cy', stop.y);
+            // Alternate the turn location so each section reveals a different stretch.
+            const length = stop.y - previous.y;
+            stop.turn = previous.y + length * (index % 2 ? .18 : .42);
+            stop.run = Math.min(length * .36, 180);
+            d += ' V' + stop.turn + ' C' + [previous.x, stop.turn + stop.run / 3,
+                stop.x, stop.turn + 2 * stop.run / 3, stop.x, stop.turn + stop.run].join(' ') + ' V' + stop.y;
+            previous = stop;
+        });
+        track.setAttribute('d', d);
+        markings.setAttribute('d', d);
+        mask.setAttribute('y', 0);
+        mask.setAttribute('height', previous.y + 16);
+        mask.setAttribute('x', 0);
+        mask.setAttribute('width', width);
+        tip.setAttribute('height', Math.min(120, innerHeight * .13));
+        syncMap();
+    }
 
-// Submit the contact form without navigating away from the page.
+    function syncMap() {
+        if (!start || reduced.matches) return;
+        const scroll = Math.max(0, scrollY);
+        map.style.opacity = .68 * Math.min(1, scroll / 180);
+        route.setAttribute('transform', 'translate(0 ' + -scroll + ')');
+        let previous = start;
+        for (const stop of stops) {
+            if (scroll <= stop.depart || stop === stops.at(-1)) {
+                const distance = Math.max(1, stop.arrive - previous.depart);
+                const t = Math.min(1, Math.max(0, (scroll - previous.depart) / distance));
+                const y = previous.y + (stop.y - previous.y) * t;
+                const u = Math.min(1, Math.max(0, (y - stop.turn) / stop.run));
+                const dx = stop.x - previous.x;
+                const x = previous.x + dx * u * u * (3 - 2 * u);
+                const angle = -Math.atan(6 * dx * u * (1 - u) / stop.run) * 180 / Math.PI;
+                bus.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + angle + ')');
+                const fadeStart = y + Math.min(270, innerHeight * .3);
+                reveal.setAttribute('height', fadeStart);
+                tip.setAttribute('y', fadeStart);
+                break;
+            }
+            previous = stop;
+        }
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    headings.forEach(heading => observer.observe(heading.closest('section')));
+    window.addEventListener('scroll', syncMap, { passive: true });
+    window.addEventListener('resize', measure);
+    window.addEventListener('pageshow', measure);
+    reduced.addEventListener('change', measure);
+    document.fonts.ready.then(measure);
+})();
+
 (function initContactForm() {
     const form = document.querySelector('.contact-form');
     if (!form) return;
@@ -132,147 +226,3 @@ AOS.init({
         }
     });
 })();
-
-// === Custom Cursor ===
-(function initCustomCursor() {
-    const dot = document.getElementById('cursorDot');
-    const ring = document.getElementById('cursorRing');
-    if (!dot || !ring) return;
-    // Only enable on devices with hover capability
-    if (!window.matchMedia('(hover: hover)').matches) return;
-
-    let mouseX = -100, mouseY = -100;
-    let ringX = -100, ringY = -100;
-
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        dot.style.left = mouseX + 'px';
-        dot.style.top = mouseY + 'px';
-    });
-
-    // Smooth trailing ring
-    function animateRing() {
-        ringX += (mouseX - ringX) * 0.35;
-        ringY += (mouseY - ringY) * 0.35;
-        ring.style.left = ringX + 'px';
-        ring.style.top = ringY + 'px';
-        requestAnimationFrame(animateRing);
-    }
-    animateRing();
-
-    // Scale up on hovering interactive elements
-    const hoverTargets = document.querySelectorAll('a, button, .burger, .project-card, .expertise-card');
-    hoverTargets.forEach(el => {
-        el.addEventListener('mouseenter', () => {
-            dot.classList.add('hovering');
-            ring.classList.add('hovering');
-        });
-        el.addEventListener('mouseleave', () => {
-            dot.classList.remove('hovering');
-            ring.classList.remove('hovering');
-        });
-    });
-})();
-
-// === Smooth Page Transition on Nav Clicks ===
-(function initPageTransition() {
-    const overlay = document.getElementById('pageTransition');
-    if (!overlay) return;
-    const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
-    navAnchors.forEach(a => {
-        a.addEventListener('click', (e) => {
-            const target = document.querySelector(a.getAttribute('href'));
-            if (!target) return;
-            e.preventDefault();
-            overlay.classList.add('active');
-            setTimeout(() => {
-                target.scrollIntoView({ behavior: 'smooth' });
-                overlay.classList.remove('active');
-            }, 300);
-        });
-    });
-})();
-
-// === Mouse Spotlight ===
-(function initSpotlight() {
-    const spot = document.getElementById('mouseSpotlight');
-    if (!spot) return;
-    if (!window.matchMedia('(hover: hover)').matches) return;
-
-    document.addEventListener('mousemove', (e) => {
-        spot.style.left = e.clientX + 'px';
-        spot.style.top = e.clientY + 'px';
-        if (!spot.classList.contains('visible')) spot.classList.add('visible');
-    });
-    document.addEventListener('mouseleave', () => {
-        spot.classList.remove('visible');
-    });
-})();
-
-// === Magnetic Social Buttons ===
-(function initMagneticButtons() {
-    const links = document.querySelectorAll('.social-links a');
-    const strength = 0.35;
-    const threshold = 50;
-
-    links.forEach(link => {
-        link.addEventListener('mousemove', (e) => {
-            const rect = link.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            const dx = e.clientX - cx;
-            const dy = e.clientY - cy;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < threshold) {
-                link.style.transform = `translate(${dx * strength}px, ${dy * strength}px)`;
-            }
-        });
-        link.addEventListener('mouseleave', () => {
-            link.style.transform = 'translate(0, 0)';
-        });
-    });
-})();
-
-// 3D Tilt effect on project cards & expertise cards
-(function initTiltEffect() {
-    const cards = document.querySelectorAll('.project-card, .expertise-card');
-    cards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const rotateX = ((y - centerY) / centerY) * -3;
-            const rotateY = ((x - centerX) / centerX) * 3;
-            card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(5px)`;
-        });
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = 'perspective(800px) rotateX(0) rotateY(0) translateZ(0)';
-            card.style.transition = 'transform 0.4s ease';
-        });
-        card.addEventListener('mouseenter', () => {
-            card.style.transition = 'transform 0.1s ease';
-        });
-    });
-})();
-
-// Parallax hero — background scrolls slower
-(function initParallax() {
-    const hero = document.querySelector('.hero-section');
-    if (!hero) return;
-    const scrollDown = hero.querySelector('.scroll-down');
-    window.addEventListener('scroll', () => {
-        const scrollY = window.scrollY;
-        if (scrollDown) {
-            const fadeDistance = window.innerHeight * 0.2;
-            scrollDown.style.opacity = String(Math.max(0, 1 - scrollY / fadeDistance));
-        }
-        if (scrollY < window.innerHeight) {
-            hero.style.transform = `translateY(${scrollY * 0.3}px)`;
-            hero.style.opacity = 1 - scrollY / (window.innerHeight * 1.2);
-        }
-    }, { passive: true });
-})();
-
